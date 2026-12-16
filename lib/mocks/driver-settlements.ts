@@ -11,8 +11,10 @@ import type {
   CreateAdvanceInput,
   DriverAdvance,
   DriverSettlement,
+  MyPayments,
   SettlementDetail,
   SettlementOverview,
+  SettlementReceipt,
   SettlementTotals,
 } from "@/types/driver-settlement"
 
@@ -219,4 +221,70 @@ export function mockUndo(id: string): DriverSettlement {
   if (carry) carry.status = "cancelado"
   s.status = "desfeito"
   return s
+}
+
+function maskCpf(cpf: string | undefined): string {
+  const d = (cpf ?? "").replace(/\D/g, "")
+  return d.length === 11 ? `***.${d.slice(3, 6)}.${d.slice(6, 9)}-**` : "***"
+}
+
+export function mockReceipt(id: string): SettlementReceipt {
+  const s = settlements.find((x) => x.id === id)
+  if (!s) throw new ApiError(404, "Fechamento não encontrado")
+  const driver = mockStore.drivers.find((d) => d.id === s.driver_id)
+  const comissoes = mockFinanceEntries
+    .filter((e) => settledBy.get(e.id) === id)
+    .map((e) => ({
+      freight_code: e.descricao?.split(" · frete ")[1] ?? null,
+      rota: null,
+      data_vencimento: e.data_vencimento ?? null,
+      valor: e.valor,
+    }))
+  return {
+    settlement: s,
+    empresa_nome: "Transportadora Demo",
+    empresa_documento: null,
+    driver_nome: driver?.name ?? "Motorista",
+    driver_cpf_mascarado: maskCpf(driver?.cpf),
+    fechado_por: "Financeiro Demo",
+    detalhado: true,
+    comissoes,
+    adiantamentos: advances
+      .filter((a) => a.settlement_id === id)
+      .map((a) => ({
+        data: a.data,
+        descricao: a.descricao,
+        forma_pagamento: a.forma_pagamento,
+        valor: a.valor,
+      })),
+  }
+}
+
+export function mockMyPayments(): MyPayments {
+  // Mesmo motorista do usuário demo "motorista@demo.tm".
+  const driver = mockStore.drivers.find((d) => d.id === "drv-2") ?? mockStore.drivers[0]
+  if (!driver) throw new ApiError(404, "Seu usuário não está vinculado a um motorista")
+  const now = new Date()
+  const c = { mes: now.getMonth() + 1, ano: now.getFullYear() }
+  const t = totals(commissionsOf(driver.id, c), openOf(driver.id))
+  return {
+    driver_nome: driver.name,
+    mes_atual: {
+      competencia_mes: c.mes,
+      competencia_ano: c.ano,
+      comissoes_a_receber: t.comissoes_a_pagar,
+      adiantamentos_abertos: t.adiantamentos_abertos,
+      liquido_previsto: t.liquido,
+    },
+    adiantamentos_abertos: openOf(driver.id).map((a) => ({
+      data: a.data,
+      descricao: a.descricao,
+      valor: a.valor,
+    })),
+    fechamentos: settlements
+      .filter((s) => s.driver_id === driver.id && s.status === "fechado")
+      .map(({ id, competencia_mes, competencia_ano, total_comissoes, total_adiantamentos, valor_pago, saldo_devedor, data_pagamento }) => ({
+        id, competencia_mes, competencia_ano, total_comissoes, total_adiantamentos, valor_pago, saldo_devedor, data_pagamento,
+      })),
+  }
 }

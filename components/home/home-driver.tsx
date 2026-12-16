@@ -9,6 +9,7 @@ import { driverPhrase } from "@/lib/home/greeting"
 import type { QuickAction } from "@/lib/home/quick-actions"
 import { FREIGHT_STATUS_LABELS, nextFreightStatus } from "@/lib/freight/status"
 import type { FreightOrder } from "@/types"
+import { DriverPaymentsCard } from "./driver-payments-card"
 import { DriverTripCard } from "./driver-trip-card"
 import { HomeGreeting } from "./home-greeting"
 import { HomeLayout } from "./home-layout"
@@ -16,7 +17,10 @@ import { QuickActions } from "./quick-actions"
 
 type GreetingProps = { title: string; dateLabel: string; roleLabel: string }
 
-/** Início do motorista: "Sua viagem" no lugar dos números de gestão. Sem valores. */
+/**
+ * Início do motorista: "Sua viagem" no lugar dos números de gestão. O único valor
+ * é o dele: "Meus pagamentos", só com totais do mês (decisão do Julio, 16/12).
+ */
 export function DriverHome({
   greeting,
   actions,
@@ -70,7 +74,14 @@ export function DriverHome({
           onFinish={setFinishing}
         />
       }
-      side={driverId ? <QuickActions actions={actions} title="Atalhos" size="lg" highlightFirst={false} delay={120} /> : null}
+      side={
+        driverId ? (
+          <>
+            <DriverPaymentsCard delay={80} />
+            <QuickActions actions={actions} title="Atalhos" size="lg" highlightFirst={false} delay={120} />
+          </>
+        ) : null
+      }
       footer={
         <>
           <StartTripDialog
