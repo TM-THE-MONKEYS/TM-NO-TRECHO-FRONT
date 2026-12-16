@@ -99,3 +99,52 @@ export interface CloseSettlementInput {
   observacoes?: string
   liquido_esperado: number
 }
+
+/** Recibo de um fechamento. O CPF já vem mascarado; para o motorista, `comissoes` vem vazio. */
+export interface SettlementReceipt {
+  settlement: DriverSettlement
+  empresa_nome: string
+  empresa_documento: string | null
+  driver_nome: string
+  driver_cpf_mascarado: string
+  fechado_por: string | null
+  /** false para o motorista: só os totais, sem comissão por frete. */
+  detalhado: boolean
+  comissoes: {
+    freight_code: string | null
+    rota: string | null
+    data_vencimento: string | null
+    valor: number
+  }[]
+  adiantamentos: {
+    data: string
+    descricao: string | null
+    forma_pagamento: FormaPagamento | null
+    valor: number
+  }[]
+}
+
+export interface MySettlement {
+  id: string
+  competencia_mes: number
+  competencia_ano: number
+  total_comissoes: number
+  total_adiantamentos: number
+  valor_pago: number
+  saldo_devedor: number
+  data_pagamento: string
+}
+
+/** "Meus pagamentos": visão do motorista, só totais. */
+export interface MyPayments {
+  driver_nome: string
+  mes_atual: {
+    competencia_mes: number
+    competencia_ano: number
+    comissoes_a_receber: number
+    adiantamentos_abertos: number
+    liquido_previsto: number
+  }
+  adiantamentos_abertos: { data: string; descricao: string | null; valor: number }[]
+  fechamentos: MySettlement[]
+}

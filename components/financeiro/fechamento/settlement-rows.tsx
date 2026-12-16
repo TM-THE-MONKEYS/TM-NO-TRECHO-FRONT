@@ -1,6 +1,7 @@
 "use client"
 
-import { RotateCcw } from "lucide-react"
+import Link from "next/link"
+import { FileText, RotateCcw } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatBRL } from "@/lib/format/currency"
@@ -78,6 +79,11 @@ export function SettlementRow({ item, onUndo }: { item: DriverSettlement; onUndo
       <span className={cn("tabular-nums font-medium", SEMANTIC.positive, undone && "text-muted-foreground")}>
         {formatBRL(item.valor_pago)}
       </span>
+      <Button asChild variant="ghost" size="icon" className="h-7 w-7" aria-label="Abrir recibo" title="Recibo">
+        <Link href={`/dashboard/financeiro/fechamento/recibo/${encodeURIComponent(item.id)}`}>
+          <FileText className="h-4 w-4" />
+        </Link>
+      </Button>
       {!undone && (
         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onUndo} aria-label="Desfazer fechamento">
           <RotateCcw className="h-4 w-4" />

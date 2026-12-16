@@ -6,8 +6,10 @@ import type {
   CreateAdvanceInput,
   DriverAdvance,
   DriverSettlement,
+  MyPayments,
   SettlementDetail,
   SettlementOverview,
+  SettlementReceipt,
 } from "@/types/driver-settlement"
 
 type Competencia = { mes: number; ano: number }
@@ -23,6 +25,8 @@ export const settlementKeys = {
   overview: (c: Competencia) => ["driver-settlements-overview", c.mes, c.ano] as const,
   detail: (driverId: string, c: Competencia) =>
     ["driver-settlements-detail", driverId, c.mes, c.ano] as const,
+  receipt: (settlementId: string) => ["driver-settlements-receipt", settlementId] as const,
+  mine: () => ["driver-settlements-me"] as const,
 }
 
 /** Recarrega o fechamento e tudo do financeiro que olha comissões (inclui as chaves acima). */
@@ -72,4 +76,19 @@ export async function undoDriverSettlement(settlementId: string): Promise<Driver
     method: "POST",
     auth: true,
   })
+}
+
+export async function getSettlementReceipt(settlementId: string): Promise<SettlementReceipt> {
+  if (shouldUseMocks()) {
+    return (await import("@/lib/mocks/driver-settlements")).mockReceipt(settlementId)
+  }
+  return apiRequest(`/driver-settlements/${encodeURIComponent(settlementId)}/receipt`, {
+    auth: true,
+  })
+}
+
+/** Motorista logado: totais do mês, adiantamentos em aberto e fechamentos. */
+export async function getMyPayments(): Promise<MyPayments> {
+  if (shouldUseMocks()) return (await import("@/lib/mocks/driver-settlements")).mockMyPayments()
+  return apiRequest("/driver-settlements/me", { auth: true })
 }
