@@ -292,7 +292,11 @@ export function invalidateFinanceCaches(): void {
   void mutate((key) => Array.isArray(key) && key[0] === "cash-flow")
   void mutate((key) => Array.isArray(key) && (key[0] === "home-cash-flow" || key[0] === "home-finance-due"))
   void mutate((key) => Array.isArray(key) && key[0] === "finance-entries")
-  void mutate((key) => Array.isArray(key) && key[0] === "driver-commission-entries")
+  void mutate(
+    (key) =>
+      Array.isArray(key) &&
+      (key[0] === "driver-settlements-overview" || key[0] === "driver-settlements-detail"),
+  )
   void mutate((key) => Array.isArray(key) && key[0] === "fixed-launch-status")
   void mutate("reports-kpis")
   void mutate(

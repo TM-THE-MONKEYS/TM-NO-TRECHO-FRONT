@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import useSWR, { mutate as globalMutate } from "swr"
 import { toast } from "sonner"
 import { Plus, RefreshCcw, Wallet } from "lucide-react"
@@ -9,7 +10,6 @@ import { PageHeader } from "@/components/shared/page-header"
 import { AppCanvas } from "@/components/layout/app-canvas"
 import { FinanceMonthHub } from "@/components/financeiro/finance-month-hub"
 import { FixedExpenseManagerSheet } from "@/components/financeiro/fixed-expense-manager-sheet"
-import { DriverPaymentSheet } from "@/components/financeiro/driver-payment-sheet"
 import { EntryDialog } from "@/components/financeiro/entry-dialog"
 import { FixedExpenseDialog } from "@/components/financeiro/fixed-expense-dialog"
 import {
@@ -42,7 +42,6 @@ export function FinanceView() {
 
   const [syncing, setSyncing] = useState(false)
   const [fixedManagerOpen, setFixedManagerOpen] = useState(false)
-  const [paymentSheetOpen, setPaymentSheetOpen] = useState(false)
   const [activeDriverId, setActiveDriverId] = useState<string | undefined>()
   // `?novo=1` (ação rápida do Início) já abre o diálogo de novo lançamento.
   const { isNew, clear: clearNewParam } = useNewFormParam()
@@ -121,6 +120,11 @@ export function FinanceView() {
   }
 
   const defaultLaunchDate = competenciaDefaultDate(competencia.mes, competencia.ano)
+  const fechamentoParams = new URLSearchParams({
+    competencia: `${competencia.ano}-${String(competencia.mes).padStart(2, "0")}`,
+  })
+  if (activeDriverId) fechamentoParams.set("motorista", activeDriverId)
+  const fechamentoHref = `/dashboard/financeiro/fechamento?${fechamentoParams}`
 
   return (
     <AppCanvas>
@@ -131,13 +135,11 @@ export function FinanceView() {
         actions={
           canAdmin ? (
             <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setPaymentSheetOpen(true)}
-              >
-                <Wallet className="h-4 w-4" />
-                Fechamento
+              <Button size="sm" variant="outline" asChild>
+                <Link href={fechamentoHref}>
+                  <Wallet className="h-4 w-4" />
+                  Fechamento
+                </Link>
               </Button>
               <Button size="sm" onClick={() => setEntryDialog({ open: true })}>
                 <Plus className="h-4 w-4" />
@@ -188,14 +190,6 @@ export function FinanceView() {
           onLaunch={(item) =>
             setLaunchDialog({ open: true, item, date: defaultLaunchDate })
           }
-        />
-      )}
-
-      {canAdmin && (
-        <DriverPaymentSheet
-          open={paymentSheetOpen}
-          onOpenChange={setPaymentSheetOpen}
-          initialDriverId={activeDriverId}
         />
       )}
 
