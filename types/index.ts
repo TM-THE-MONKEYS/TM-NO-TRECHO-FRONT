@@ -273,6 +273,25 @@ export interface FreightSummary {
   com_atraso: number
 }
 
+export interface FreightsPerTruckMonth {
+  mes: number
+  ano: number
+  em_andamento: boolean
+  fretes: number
+  fretes_sem_caminhao: number
+  caminhoes: number
+  media_por_caminhao: number | null
+}
+
+/** Fechamento mensal: fretes do mês e média por caminhão que rodou. */
+export interface FreightsPerTruck {
+  /** Do mais antigo ao mês pedido (último item). */
+  meses: FreightsPerTruckMonth[]
+  media_meses_fechados: number | null
+  meses_fechados: number
+  por_caminhao: { truck_id: string; placa: string; modelo: string; fretes: number }[]
+}
+
 // ── Finance ──────────────────────────────────────────────────────────────────
 
 export type FinanceEntryType = "receita" | "despesa"

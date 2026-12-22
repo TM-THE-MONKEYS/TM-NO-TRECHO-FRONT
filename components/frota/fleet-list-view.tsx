@@ -21,6 +21,7 @@ import { OperationFilters } from "@/components/shared/operation-filters"
 import { ListPagination } from "@/components/shared/list-pagination"
 import { StatusFilterChips } from "@/components/shared/status-filter-chips"
 import { ClickableListCard } from "@/components/shared/clickable-list-card"
+import { FleetMonthlyClosing } from "@/components/frota/fleet-monthly-closing"
 import { listTrucks, deleteTruck } from "@/lib/api/services/fleet"
 import { getFreightsSummary } from "@/lib/api/services/freight"
 import { formatDateBR } from "@/lib/format/dates"
@@ -143,21 +144,24 @@ export function FleetListView() {
         />
       }
       stats={
-        <div className="grid gap-3 sm:grid-cols-2">
-          <ListStatTile
-            icon={TrendingUp}
-            label="Faturamento bruto"
-            value={
-              loadingSummary ? "..." : summaryError ? "—" : formatBRL(summary?.faturamento_bruto ?? 0)
-            }
-            accent={STATUS_TONE.success.bg}
-          />
-          <ListStatTile
-            icon={TrendingDown}
-            label="Gastos"
-            value={loadingSummary ? "..." : summaryError ? "—" : formatBRL(summary?.gastos ?? 0)}
-            accent={STATUS_TONE.danger.bg}
-          />
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <ListStatTile
+              icon={TrendingUp}
+              label="Faturamento bruto"
+              value={
+                loadingSummary ? "..." : summaryError ? "—" : formatBRL(summary?.faturamento_bruto ?? 0)
+              }
+              accent={STATUS_TONE.success.bg}
+            />
+            <ListStatTile
+              icon={TrendingDown}
+              label="Gastos"
+              value={loadingSummary ? "..." : summaryError ? "—" : formatBRL(summary?.gastos ?? 0)}
+              accent={STATUS_TONE.danger.bg}
+            />
+          </div>
+          <FleetMonthlyClosing competencia={competencia} />
         </div>
       }
       toolbar={

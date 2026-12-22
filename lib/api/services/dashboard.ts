@@ -1,7 +1,7 @@
 import { apiRequest } from "@/lib/api/client"
 import { shouldUseMocks } from "@/lib/api/config"
 import * as mock from "@/lib/mocks/handlers"
-import type { DashboardFilters, DashboardKpis } from "@/types"
+import type { DashboardFilters, DashboardKpis, FreightsPerTruck } from "@/types"
 
 function dashboardFiltersQuery(filters?: DashboardFilters): string {
   const qs = new URLSearchParams()
@@ -47,4 +47,16 @@ export async function getRevenueSeries(days = 30): Promise<{ date: string; reven
     }))
   }
   return apiRequest(`/dashboard/revenue-series?days=${days}`, { auth: true })
+}
+
+export async function getFreightsPerTruck(competencia: {
+  mes: number
+  ano: number
+}): Promise<FreightsPerTruck> {
+  if (shouldUseMocks()) return mock.mockFreightsPerTruck(competencia)
+  const qs = new URLSearchParams({
+    competencia_mes: String(competencia.mes),
+    competencia_ano: String(competencia.ano),
+  })
+  return apiRequest(`/dashboard/freights-per-truck?${qs}`, { auth: true })
 }
