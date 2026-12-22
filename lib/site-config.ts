@@ -20,10 +20,10 @@ export const siteConfig = {
   branding: {
     /**
      * Hero compartilhado login + home hub (`/dashboard/home`).
-     * Arquivo: `public/branding/login.jpg`.
+     * Arquivo: `public/branding/login-no-trecho.jpg`.
      * Override: NEXT_PUBLIC_LOGIN_IMAGE=/branding/outra-foto.jpg
      */
-    loginImage: process.env.NEXT_PUBLIC_LOGIN_IMAGE ?? "/branding/login.jpg",
+    loginImage: process.env.NEXT_PUBLIC_LOGIN_IMAGE ?? "/branding/login-no-trecho.jpg",
     loginImageAlt: "Caminhão na estrada",
     /** Navbar: PNG transparente recomendado (tema claro = traços escuros). */
     navbarLogo: process.env.NEXT_PUBLIC_NAVBAR_LOGO ?? "/branding/logo.png",
@@ -34,8 +34,5 @@ export const siteConfig = {
   },
 } as const
 
-/** Cabeçalho do painel: "The Monkeys | <nome da conta>" (ADR 010). */
-export function accountBrand(tenantName?: string | null): string {
-  const name = tenantName?.trim()
-  return name ? `${siteConfig.company} | ${name}` : siteConfig.company
-}
+/** Cabeçalho do painel: "The Monkeys | No Trecho". O nome da conta fica no menu do usuário. */
+export const productBrand = `${siteConfig.company} | ${siteConfig.name}`

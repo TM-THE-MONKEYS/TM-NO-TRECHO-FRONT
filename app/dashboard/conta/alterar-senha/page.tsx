@@ -1,4 +1,5 @@
 import { ChangePasswordForm } from "@/components/auth/change-password-form"
+import { ProfileNameForm } from "@/components/auth/profile-name-form"
 import { PageHeader } from "@/components/shared/page-header"
 
 export default function AlterarSenhaPage() {
@@ -6,10 +7,13 @@ export default function AlterarSenhaPage() {
     <div>
       <PageHeader
         title="Minha conta"
-        description="Segurança e credenciais de acesso"
+        description="Seu nome e sua senha de acesso"
         density="compact"
       />
-      <ChangePasswordForm />
+      <div className="space-y-6">
+        <ProfileNameForm />
+        <ChangePasswordForm />
+      </div>
     </div>
   )
 }

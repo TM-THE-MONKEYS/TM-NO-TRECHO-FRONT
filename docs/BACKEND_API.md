@@ -1,4 +1,4 @@
-# TM Transportadora — Contrato de API v1 (legado)
+# No Trecho — Contrato de API v1 (legado)
 
 > **Fonte de verdade atual:** [`docs/API-FRONTEND.md`](./API-FRONTEND.md) — espelhado de `TM-TRANSPORTADORA-BACK/backend/docs/API-FRONTEND.md`.
 
