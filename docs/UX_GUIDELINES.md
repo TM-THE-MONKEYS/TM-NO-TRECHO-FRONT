@@ -1,4 +1,4 @@
-# TM Transportadora — Diretrizes de UX/UI
+# No Trecho — Diretrizes de UX/UI
 
 SaaS ERP logístico — The Monkeys.
 
@@ -73,7 +73,7 @@ Microinteração de card clicável: `LIST_CARD_INTERACTIVE` / `ClickableListCard
 |------------|------------|---------------|
 | Desktop (`md+`) | `AppSidebar` em `DashboardShell` | Sidebar colapsável (hambúrguer no header + fechar na sidebar); preferência em `localStorage` |
 | Mobile (`< md`) | `Sheet` + `AppSidebar` | Hambúrguer no header abre/fecha o drawer |
-| Header | `AppHeader` | Hambúrguer (toggle), logo The Monkeys + `navbarBrand`, `CommandPalette`, menu do usuário |
+| Header | `AppHeader` | Hambúrguer (toggle), logo + "The Monkeys \| No Trecho" (`productBrand`), `CommandPalette`, menu do usuário com o nome da empresa |
 | Command palette | `CommandPalette` | Ctrl/Cmd+K e botão “Buscar…” no header |
 | Pós-login | `getDefaultHomeRoute()` | Todos os papéis (inclusive desconhecido) → `/dashboard/home` (Início). Também é o destino do logo e do guard quando a rota é bloqueada |
 | Início | `/dashboard/home` | 1º item do menu para todos; sempre abre. Monitoramento continua em `/dashboard` (só admin) |

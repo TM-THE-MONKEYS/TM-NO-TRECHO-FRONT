@@ -34,6 +34,7 @@ describe("greetingFor", () => {
 describe("nome e data", () => {
   it("primeiro nome, com espaços extras", () => {
     expect(firstName("  Julio  Hegner ")).toBe("Julio")
+    expect(firstName("JOSÉ DA SILVA")).toBe("José")
     expect(firstName("")).toBeNull()
     expect(firstName(undefined)).toBeNull()
   })

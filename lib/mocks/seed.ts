@@ -28,7 +28,7 @@ function daysFromNow(days: number): string {
 export const DEMO_TENANT: Tenant = {
   id: "tenant-demo-001",
   slug: "demo-transportadora",
-  name: "Transportadora Demo TM",
+  name: "Transportadora Demo",
   document: "12.345.678/0001-90",
 }
 

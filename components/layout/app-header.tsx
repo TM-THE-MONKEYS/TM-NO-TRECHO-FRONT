@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { ChevronDown, KeyRound, LogOut, UserRound } from "lucide-react"
+import { Building2, ChevronDown, KeyRound, LogOut, UserRound } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,7 +18,7 @@ import { ToggleTheme } from "@/components/ui/toggle-theme"
 import { useAuth } from "@/components/providers/auth-provider"
 import { getDefaultHomeRoute } from "@/lib/rbac/permissions"
 import { getUserRoleLabel } from "@/lib/navigation/user-role-labels"
-import { accountBrand, siteConfig } from "@/lib/site-config"
+import { productBrand, siteConfig } from "@/lib/site-config"
 
 function subscribeNoop() {
   return () => {}
@@ -35,6 +35,7 @@ export function AppHeader() {
 
   const homeRoute = getDefaultHomeRoute()
   const roleLabel = getUserRoleLabel(user?.role)
+  const accountName = user?.tenant?.nome?.trim()
   const logoSrc =
     mounted && resolvedTheme === "dark"
       ? siteConfig.branding.navbarLogoDark
@@ -46,7 +47,7 @@ export function AppHeader() {
         <Link
           href={homeRoute}
           className="flex min-w-0 shrink items-center gap-2.5"
-          title={accountBrand(user?.tenant?.nome)}
+          title={productBrand}
         >
           <Image
             src={logoSrc}
@@ -58,18 +59,10 @@ export function AppHeader() {
           />
           <span className="flex min-w-0 items-baseline gap-1.5 text-sm font-semibold tracking-tight sm:text-base">
             <span className="hidden sm:inline">{siteConfig.company}</span>
-            {user?.tenant?.nome ? (
-              <>
-                <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">
-                  |
-                </span>
-                <span className="max-w-[11rem] truncate sm:max-w-[18rem]" title={user.tenant.nome}>
-                  {user.tenant.nome}
-                </span>
-              </>
-            ) : (
-              <span className="sm:hidden">{siteConfig.company}</span>
-            )}
+            <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">
+              |
+            </span>
+            <span className="whitespace-nowrap">{siteConfig.name}</span>
           </span>
         </Link>
 
@@ -85,8 +78,15 @@ export function AppHeader() {
                   aria-label="Menu do usuário"
                 >
                   <UserRound className="h-4 w-4 text-muted-foreground" />
-                  <span className="hidden max-w-[9rem] truncate text-sm font-medium sm:inline">
-                    {user.name || roleLabel}
+                  <span className="hidden min-w-0 max-w-[12rem] flex-col items-start leading-tight sm:flex">
+                    <span className="max-w-full truncate text-sm font-medium">
+                      {user.name || roleLabel}
+                    </span>
+                    {accountName && (
+                      <span className="max-w-full truncate text-[11px] font-normal text-muted-foreground">
+                        {accountName}
+                      </span>
+                    )}
                   </span>
                   <ChevronDown className="h-4 w-4 text-muted-foreground" />
                 </Button>
@@ -96,13 +96,21 @@ export function AppHeader() {
                   <div className="flex flex-col gap-0.5">
                     <span className="truncate font-medium">{user.name || roleLabel}</span>
                     <span className="text-xs font-normal text-muted-foreground">{roleLabel}</span>
+                    {accountName && (
+                      <span className="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
+                        <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        <span className="truncate" title={accountName}>
+                          {accountName}
+                        </span>
+                      </span>
+                    )}
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/dashboard/conta/alterar-senha" className="cursor-pointer">
                     <KeyRound />
-                    Alterar senha
+                    Minha conta
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />

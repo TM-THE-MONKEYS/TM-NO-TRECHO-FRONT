@@ -24,6 +24,17 @@ export async function createUser(input: CreateUserInput): Promise<UserRead> {
   return normalizeUserRead(raw)
 }
 
+/** A API aceita que cada usuário altere o próprio nome; o de outros, só o admin. */
+export async function updateUserName(userId: string, nome: string): Promise<UserRead> {
+  if (shouldUseMocks()) return mock.mockUpdateUserName(userId, nome)
+  const raw = await apiRequest<Record<string, unknown>>(`/users/${encodeURIComponent(userId)}`, {
+    method: "PATCH",
+    body: { nome: nome.trim() },
+    auth: true,
+  })
+  return normalizeUserRead(raw)
+}
+
 export async function deleteUser(userId: string): Promise<void> {
   if (shouldUseMocks()) return mock.mockDeleteUser(userId)
   await apiRequest(`/users/${userId}`, { method: "DELETE", auth: true })

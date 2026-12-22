@@ -897,6 +897,24 @@ export async function mockCreateUser(input: CreateUserInput): Promise<UserRead> 
   }
 }
 
+export async function mockUpdateUserName(userId: string, nome: string): Promise<UserRead> {
+  await delay(200)
+  const user = Object.values(mockStore.users).find((u) => u.id === userId)
+  if (!user) throw new ApiError(404, "Usuário não encontrado")
+  // Como a API: nome gravado em maiúsculas.
+  user.name = nome.trim().toLocaleUpperCase("pt-BR")
+  const now = new Date().toISOString()
+  return {
+    id: user.id,
+    nome: user.name,
+    email: user.email,
+    role: user.role as UserRead["role"],
+    is_active: true,
+    created_at: now,
+    updated_at: now,
+  }
+}
+
 export async function mockDeleteUser(userId: string): Promise<void> {
   await delay(200)
   const entry = Object.entries(mockStore.users).find(([, u]) => u.id === userId)

@@ -23,7 +23,7 @@ hooks/
 
 | Arquivo | O que trocar |
 |---|---|
-| `lib/site-config.ts` | `name`, `company`, `navbarBrand`, `supportEmail`, logos |
+| `lib/site-config.ts` | `name`, `company`, `productBrand`, `supportEmail`, logos |
 | `lib/rbac/permissions.ts` | `DASHBOARD_MODULE_ROUTES` (adicionar/remover módulos) |
 | `lib/navigation/nav-icons.ts` | Mapear ícones para as novas rotas |
 | `app/globals.css` | Tokens de cor (`--primary`, `--chart-*`, `--status-*`) |

@@ -26,7 +26,10 @@ export function formatHomeDate(now: Date): string {
 export function firstName(fullName: string | null | undefined): string | null {
   const name = fullName?.trim()
   if (!name) return null
-  return name.split(/\s+/)[0]
+  const first = name.split(/\s+/)[0]
+  // A API guarda nomes em maiúsculas; na saudação, "JULIO" vira "Julio".
+  if (first.length < 2 || first !== first.toLocaleUpperCase("pt-BR")) return first
+  return first[0] + first.slice(1).toLocaleLowerCase("pt-BR")
 }
 
 /** "Boa tarde, Julio" ou só "Boa tarde". */
