@@ -6,7 +6,7 @@ import { generateId, mockStore } from "@/lib/mocks/store"
 import { canDriverRefuelFreight, isFreightOpenForFuel } from "@/lib/fuel/eligibility"
 import { truckHasActiveFreight } from "@/lib/fleet/truck-availability"
 import { nextFreightStatus } from "@/lib/freight/status"
-import { parseLocalDate } from "@/lib/format/dates"
+import { currentCompetencia, parseLocalDate, shiftCompetencia } from "@/lib/format/dates"
 import type {
   AuthTokens,
   AuthUser,
@@ -18,6 +18,7 @@ import type {
   FreightOccurrence,
   FreightOrder,
   FreightStatus,
+  FreightsPerTruck,
   Paginated,
   Truck,
   TruckImplement,
@@ -952,4 +953,56 @@ export async function mockDriverDocumentBlobUrl(
   )
   mockBlobCache.set(downloadPath, url)
   return url
+}
+
+export async function mockFreightsPerTruck(competencia: {
+  mes: number
+  ano: number
+}): Promise<FreightsPerTruck> {
+  await delay(100)
+  const now = currentCompetencia()
+  const monthsWithTrucks = Array.from({ length: 6 }, (_, i) => {
+    const { mes, ano } = shiftCompetencia(competencia.mes, competencia.ano, i - 5)
+    const freights = mockStore.freights.filter((f) => {
+      if (f.status === "cancelado" || f.status === "orcamento") return false
+      const d = parseLocalDate(f.deadline_at ?? f.created_at)
+      return d.getMonth() + 1 === mes && d.getFullYear() === ano
+    })
+    const byTruck = new Map<string, number>()
+    for (const f of freights) {
+      if (f.truck_id) byTruck.set(f.truck_id, (byTruck.get(f.truck_id) ?? 0) + 1)
+    }
+    const withTruck = [...byTruck.values()].reduce((sum, n) => sum + n, 0)
+    return {
+      byTruck,
+      withTruck,
+      month: {
+        mes,
+        ano,
+        em_andamento: ano * 12 + mes >= now.ano * 12 + now.mes,
+        fretes: freights.length,
+        fretes_sem_caminhao: freights.length - withTruck,
+        caminhoes: byTruck.size,
+        media_por_caminhao: byTruck.size ? withTruck / byTruck.size : null,
+      },
+    }
+  })
+  const closed = monthsWithTrucks.filter((m) => !m.month.em_andamento && m.byTruck.size > 0)
+  const truckMonths = closed.reduce((sum, m) => sum + m.byTruck.size, 0)
+  const selected = monthsWithTrucks[monthsWithTrucks.length - 1].byTruck
+  return {
+    meses: monthsWithTrucks.map((m) => m.month),
+    media_meses_fechados: truckMonths
+      ? closed.reduce((sum, m) => sum + m.withTruck, 0) / truckMonths
+      : null,
+    meses_fechados: closed.length,
+    por_caminhao: mockStore.trucks
+      .map((t) => ({
+        truck_id: t.id,
+        placa: t.plate,
+        modelo: `${t.brand} ${t.model}`,
+        fretes: selected.get(t.id) ?? 0,
+      }))
+      .sort((a, b) => b.fretes - a.fretes || a.placa.localeCompare(b.placa)),
+  }
 }

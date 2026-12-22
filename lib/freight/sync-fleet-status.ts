@@ -28,6 +28,7 @@ export function revalidateFleetAndFreightCaches(): void {
       const head = key[0]
       if (
         head === "trucks" ||
+        head === "freights-per-truck" ||
         head === "truck" ||
         head === "freight" ||
         head === "freight-expenses" ||
