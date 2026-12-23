@@ -41,6 +41,9 @@ const FinanceCharts = dynamic(
 
 const DEFAULT_PAGE_SIZE = 50
 
+/** Celular: rótulo à esquerda, valor à direita. Desktop: em linha. */
+const CASH_ITEM = "flex items-baseline justify-between gap-3 sm:block"
+
 type FinanceFilters = {
   search: string
   quick: FinanceQuickFilter | "all"
@@ -226,26 +229,26 @@ export function FinanceMonthHub({
       </FilterBar>
 
       {/* Cash-flow strip */}
-      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 rounded-lg border bg-muted/20 px-4 py-3 text-sm">
+      <div className="flex flex-col gap-x-6 gap-y-2 rounded-lg border bg-muted/20 px-4 py-3 text-sm sm:flex-row sm:flex-wrap sm:items-baseline">
         {loadingCash ? (
           <Skeleton className="h-5 w-64" />
         ) : (
           <>
-            <span>
+            <span className={CASH_ITEM}>
               Receitas{" "}
               <strong className={cn("tabular-nums", SEMANTIC.positive)}>
                 {formatBRL(receitas)}
               </strong>
             </span>
-            <span className="text-muted-foreground">·</span>
-            <span>
+            <span className="hidden text-muted-foreground sm:inline" aria-hidden>·</span>
+            <span className={CASH_ITEM}>
               Despesas{" "}
               <strong className={cn("tabular-nums", SEMANTIC.negative)}>
                 {formatBRL(despesas)}
               </strong>
             </span>
-            <span className="text-muted-foreground">·</span>
-            <span>
+            <span className="hidden text-muted-foreground sm:inline" aria-hidden>·</span>
+            <span className={CASH_ITEM}>
               Saldo{" "}
               <strong
                 className={cn(
@@ -257,7 +260,7 @@ export function FinanceMonthHub({
               </strong>
             </span>
             {hasVehicleFilter && (
-              <span className="ml-auto text-xs text-muted-foreground">
+              <span className="text-xs sm:ml-auto text-muted-foreground">
                 Apenas lançamentos vinculados a frete
               </span>
             )}

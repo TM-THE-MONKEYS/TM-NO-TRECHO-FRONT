@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/shared/empty-state"
 import type { MonitorTruck } from "@/lib/fleet/monitor-status"
 import { TruckMonitorCard } from "./truck-monitor-card"
 
-const GRID = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+const GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
 
 export function FleetMonitorGridSkeleton() {
   return (

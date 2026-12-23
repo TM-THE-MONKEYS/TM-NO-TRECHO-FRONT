@@ -24,6 +24,9 @@ export const siteConfig = {
      * Override: NEXT_PUBLIC_LOGIN_IMAGE=/branding/outra-foto.jpg
      */
     loginImage: process.env.NEXT_PUBLIC_LOGIN_IMAGE ?? "/branding/login-no-trecho.jpg",
+    /** Recorte do mesmo caminhão para o topo do login no celular (arquivo menor). */
+    loginImageMobile:
+      process.env.NEXT_PUBLIC_LOGIN_IMAGE ?? "/branding/login-no-trecho-celular.jpg",
     loginImageAlt: "Caminhão na estrada",
     /** Navbar: PNG transparente recomendado (tema claro = traços escuros). */
     navbarLogo: process.env.NEXT_PUBLIC_NAVBAR_LOGO ?? "/branding/logo.png",

@@ -124,7 +124,7 @@ function TruckBreakdown({ trucks }: { trucks: FreightsPerTruck["por_caminhao"] }
       <summary className="w-fit cursor-pointer rounded text-sm font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         Ver por caminhão
       </summary>
-      <ul className="mt-3 grid max-h-80 gap-x-8 gap-y-3 overflow-y-auto pr-2 md:grid-cols-2">
+      <ul className="mt-3 grid grid-cols-1 max-h-80 gap-x-8 gap-y-3 overflow-y-auto pr-2 md:grid-cols-2">
         {trucks.map((truck) => (
           <li key={truck.truck_id}>
             <div className="flex items-baseline justify-between gap-3 text-sm">

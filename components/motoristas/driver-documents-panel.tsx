@@ -170,7 +170,7 @@ export function DriverDocumentsPanel({
         <CardContent className="space-y-6">
           {canWrite && (
             <div className="glass-subtle p-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>Tipo de documento</Label>
                   <Select
@@ -229,7 +229,7 @@ export function DriverDocumentsPanel({
               Nenhum documento anexado ainda.
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {documents.map((doc) => (
                 <div
                   key={doc.id}

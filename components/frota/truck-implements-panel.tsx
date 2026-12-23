@@ -215,7 +215,7 @@ export function TruckImplementsPanel({
               )}
             </div>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {implements_.map((item) => {
                 const dimensions = formatDimensions(item)
                 return (
@@ -286,7 +286,7 @@ export function TruckImplementsPanel({
           {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>Tipo</Label>
             <Select
@@ -312,7 +312,7 @@ export function TruckImplementsPanel({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="imp-brand">Marca</Label>
             <Input id="imp-brand" placeholder="Randon" {...register("brand")} />

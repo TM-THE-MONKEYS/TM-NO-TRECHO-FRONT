@@ -296,6 +296,13 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+
+  /* Celular: dezenas de cards com desfoque travam a rolagem. Fundo quase opaco, sem blur. */
+  @media (width < 48rem) {
+    --glass-fill: 96%;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* Início (/dashboard/home): entrada escalonada dos blocos. */
@@ -365,9 +372,12 @@
     transform 180ms ease,
     border-color 180ms ease,
     background-color 180ms ease;
-  &:hover {
-    border-color: var(--glass-border-hover);
-    transform: translateY(-1px);
+  /* Só com mouse: no toque o hover ficaria "preso" depois do tap. */
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--glass-border-hover);
+      transform: translateY(-1px);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     transition: border-color 180ms ease;
@@ -408,7 +418,13 @@
     background-image:
       radial-gradient(ellipse 80% 50% at 0% -10%, color-mix(in oklab, var(--primary) 8%, transparent), transparent),
       radial-gradient(ellipse 60% 40% at 100% 0%, color-mix(in oklab, var(--primary) 5%, transparent), transparent);
-    background-attachment: fixed;
+  }
+
+  /* Fundo fixo só no desktop: no celular ele trava a rolagem (iOS repinta a cada quadro). */
+  @media (min-width: 48rem) {
+    body {
+      background-attachment: fixed;
+    }
   }
 
   input:-webkit-autofill,
@@ -421,6 +437,24 @@
     caret-color: var(--foreground);
     box-shadow: 0 0 0 1000px var(--background) inset;
     transition: background-color 99999s ease-out;
+  }
+}
+
+/*
+  iOS dá zoom na página ao focar campo com fonte menor que 16px (e não volta).
+  Fora de @layer para valer sobre classes como `text-xs` no próprio campo.
+*/
+@media (width < 48rem) and (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+
+  /* Data completa e ícone cabem em meia coluna de 360px. */
+  input[type="date"] {
+    padding-inline: 0.5rem;
+    letter-spacing: -0.02em;
   }
 }
 

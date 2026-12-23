@@ -112,7 +112,7 @@ export function DriverTripCard({
         <div className="space-y-3" aria-busy="true" aria-label="Carregando sua viagem">
           <Skeleton className="h-7 w-2/3 bg-foreground/10" />
           <Skeleton className="h-7 w-1/2 bg-foreground/10" />
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {[0, 1, 2].map((i) => (
               <Skeleton key={i} className="h-12 rounded-xl bg-foreground/10" />
             ))}

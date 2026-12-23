@@ -93,7 +93,7 @@ export function ReceiptSheet({ receipt }: { receipt: SettlementReceipt }) {
         </div>
       </header>
 
-      <section className="grid gap-1 border-b border-zinc-300 py-4 sm:grid-cols-2">
+      <section className="grid grid-cols-1 gap-1 border-b border-zinc-300 py-4 sm:grid-cols-2">
         <p>
           <span className="text-zinc-600">Motorista: </span>
           <span className="font-medium">{receipt.driver_nome}</span>
@@ -165,7 +165,7 @@ export function ReceiptSheet({ receipt }: { receipt: SettlementReceipt }) {
 
       {s.observacoes && <p className="pb-4 text-zinc-700">Observações: {s.observacoes}</p>}
 
-      <footer className="mt-10 grid gap-10 sm:grid-cols-2">
+      <footer className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2">
         <div className="border-t border-zinc-400 pt-1 text-center text-xs text-zinc-600">
           {receipt.driver_nome}
           <br />
