@@ -10,11 +10,13 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
+  LabelList,
 } from "recharts"
 import { TrendingDown, TrendingUp, Minus } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { getCashFlow } from "@/lib/api/services/finance"
 import { formatBRL } from "@/lib/format/currency"
+import { formatMoneyShort } from "@/lib/home/today-stats"
 import { FINANCE_STATUS_TONE, STATUS_TONE } from "@/lib/ui/status-colors"
 import { cn } from "@/lib/utils"
 import type { CashFlowSummary, FinanceEntry } from "@/types"
@@ -77,31 +79,25 @@ export function FinanceCharts({ entries, cashFlow, competencia, truckId, driverI
   if (categoryData.length === 0 && !prevCashFlow) return null
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {/* Breakdown por categoria */}
       {categoryData.length > 0 && (
         <Card variant="glass" size="sm" className="p-4">
           <p className="mb-3 text-sm font-medium">Despesas por categoria</p>
-          <ResponsiveContainer width="100%" height={180}>
+          <ResponsiveContainer width="100%" height={Math.max(96, categoryData.length * 34)}>
             <BarChart
               data={categoryData}
               layout="vertical"
-              margin={{ left: 0, right: 16, top: 0, bottom: 0 }}
+              margin={{ left: 0, right: 72, top: 0, bottom: 0 }}
             >
-              <XAxis
-                type="number"
-                tickFormatter={(v) =>
-                  v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)
-                }
-                tick={{ fontSize: 11 }}
-                axisLine={false}
-                tickLine={false}
-              />
+              {/* O valor vai escrito na barra: no celular não há mouse para o tooltip. */}
+              <XAxis type="number" hide />
               <YAxis
                 type="category"
                 dataKey="name"
-                width={90}
-                tick={{ fontSize: 11 }}
+                width={96}
+                interval={0}
+                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -110,19 +106,25 @@ export function FinanceCharts({ entries, cashFlow, competencia, truckId, driverI
                 contentStyle={{
                   fontSize: 12,
                   borderRadius: 8,
-                  border: "1px solid hsl(var(--border))",
-                  background: "hsl(var(--popover))",
-                  color: "hsl(var(--popover-foreground))",
+                  border: "1px solid var(--border)",
+                  background: "var(--popover)",
+                  color: "var(--popover-foreground)",
                 }}
-                cursor={{ fill: "hsl(var(--muted))" }}
+                cursor={{ fill: "var(--muted)" }}
               />
-              <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+              <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={20}>
                 {categoryData.map((_, i) => (
                   <Cell
                     key={i}
                     fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]}
                   />
                 ))}
+                <LabelList
+                  dataKey="value"
+                  position="right"
+                  formatter={(value: number) => formatMoneyShort(value)}
+                  className="fill-foreground text-[11px] font-medium tabular-nums"
+                />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

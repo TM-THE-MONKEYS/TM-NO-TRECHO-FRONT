@@ -205,7 +205,7 @@ export function DriverForm({ driverId }: { driverId?: string }) {
         title="Dados pessoais"
         description="Identificação e contato do motorista"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="name">Nome completo</Label>
             <Input id="name" placeholder="Nome do motorista" {...register("name")} />
@@ -246,7 +246,7 @@ export function DriverForm({ driverId }: { driverId?: string }) {
         title="CNH e habilitação"
         description="Documentação obrigatória para operação"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="cnh_number">Número da CNH</Label>
             <Input id="cnh_number" inputMode="numeric" {...register("cnh_number")} />
@@ -287,7 +287,7 @@ export function DriverForm({ driverId }: { driverId?: string }) {
         title="Remuneração e status"
         description="Comissão sobre fretes e situação operacional"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="commission_pct">Comissão (%)</Label>
             <div className="relative">

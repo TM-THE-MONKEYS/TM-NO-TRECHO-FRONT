@@ -99,15 +99,16 @@ export function FinancePendingFixedList({
               key={item.id}
               className="glass-subtle flex flex-wrap items-center gap-3 px-3 py-2.5"
             >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{item.nome}</p>
+              <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
+                <p className="text-sm sm:truncate font-medium">{item.nome}</p>
                 <p className="text-xs text-muted-foreground">
                   {item.categoria} · {formatBRL(item.valor)}
                 </p>
               </div>
               <Input
                 type="date"
-                className="h-8 w-[140px] text-xs"
+                aria-label={`Vencimento de ${item.nome}`}
+                className="h-10 min-w-0 flex-1 text-xs sm:h-8 sm:w-[140px] sm:flex-none"
                 value={
                   dates[item.id] ??
                   item.suggested_vencimento?.slice(0, 10) ??
@@ -120,6 +121,7 @@ export function FinancePendingFixedList({
               <Button
                 size="sm"
                 variant="outline"
+                className="h-10 sm:h-9"
                 disabled={launchingId === item.id || launching}
                 onClick={() => handleLaunchOne(item)}
               >

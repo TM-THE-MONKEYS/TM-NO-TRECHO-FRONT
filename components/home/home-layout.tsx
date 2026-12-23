@@ -20,7 +20,7 @@ export function HomeLayout({
         {greeting}
         {today}
         {main || side ? (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
             {main ? <div className="flex min-w-0 flex-col gap-6">{main}</div> : null}
             {side ? <div className="flex min-w-0 flex-col gap-6">{side}</div> : null}
           </div>

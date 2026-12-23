@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   applicationName: siteConfig.name,
   appleWebApp: { capable: true, title: siteConfig.shortName, statusBarStyle: "default" },
+  // iOS não transforma valor, CPF ou KM em link de telefone.
+  formatDetection: { telephone: false, date: false, address: false, email: false },
   openGraph: {
     type: "website",
     locale: "pt_BR",

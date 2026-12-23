@@ -7,10 +7,10 @@ import { toast } from "sonner"
 import {
   AlertTriangle,
   CalendarClock,
+  CheckCircle2,
   CircleDollarSign,
   Gauge,
   Play,
-  Truck,
   Wrench,
   XCircle,
 } from "lucide-react"
@@ -33,6 +33,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { FilterBar } from "@/components/shared/filter-bar"
 import { StatusFilterChips } from "@/components/shared/status-filter-chips"
 import { EmptyState } from "@/components/shared/empty-state"
+import { ListStatTile } from "@/components/shared/list-stat-tile"
 import { useAuth } from "@/components/providers/auth-provider"
 import {
   advanceMaintenanceStatus,
@@ -58,9 +59,9 @@ import {
 import { usePermission } from "@/hooks/use-permission"
 import { useFocusNewForm } from "@/hooks/use-new-form-param"
 import { isAdminRole, PERMISSIONS } from "@/lib/rbac/permissions"
-import { SEMANTIC } from "@/lib/ui/status-colors"
+import { SEMANTIC, STATUS_TONE } from "@/lib/ui/status-colors"
 import { cn } from "@/lib/utils"
-import type { MaintenanceStatus, MaintenanceType } from "@/types"
+import type { Maintenance, MaintenanceStatus, MaintenanceType } from "@/types"
 
 const STATUS_LABELS: Record<MaintenanceStatus, string> = {
   agendada: "Agendada",
@@ -273,6 +274,66 @@ export function MaintenanceView() {
     }
   }
 
+  function truckName(item: Maintenance) {
+    return (
+      getTruckLabel(trucks, item.truck_id) ??
+      truckMap.get(item.truck_id)?.plate ??
+      item.truck_id.slice(0, 8)
+    )
+  }
+
+  function renderActions(item: Maintenance) {
+    return (
+      <div className="-ml-3 flex flex-wrap gap-1 empty:hidden md:ml-0">
+        {item.status === "agendada" && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-10 gap-1 md:h-8"
+            disabled={actionLoading === item.id}
+            onClick={() =>
+              openConfirm(item.id, "em_andamento", "Manutenção iniciada")
+            }
+          >
+            <Play className="h-3.5 w-3.5" />
+            Iniciar
+          </Button>
+        )}
+        {item.status === "em_andamento" && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className={cn("h-10 gap-1 md:h-8", SEMANTIC.positive)}
+            disabled={actionLoading === item.id}
+            onClick={() =>
+              openConfirm(item.id, "concluida", "Manutenção concluída")
+            }
+          >
+            <Wrench className="h-3.5 w-3.5" />
+            Concluir
+          </Button>
+        )}
+        {(item.status === "agendada" || item.status === "em_andamento") && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-10 gap-1 md:h-8 text-destructive hover:text-destructive"
+            disabled={actionLoading === item.id}
+            onClick={() =>
+              openConfirm(item.id, "cancelada", "Manutenção cancelada")
+            }
+          >
+            <XCircle className="h-3.5 w-3.5" />
+            Cancelar
+          </Button>
+        )}
+      </div>
+    )
+  }
+
   return (
     <AppCanvas>
     <div className="space-y-8">
@@ -304,51 +365,31 @@ export function MaintenanceView() {
       )}
 
       {!loadingList && items.length > 0 && (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Card variant="glass" size="sm">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <CalendarClock className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Agendadas</p>
-                <p className="text-lg font-semibold tabular-nums">{statusCounts.agendada}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card variant="glass" size="sm">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <Wrench className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Em andamento</p>
-                <p className="text-lg font-semibold tabular-nums">{statusCounts.em_andamento}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card variant="glass" size="sm">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <Truck className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Concluídas</p>
-                <p className="text-lg font-semibold tabular-nums">{statusCounts.concluida}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card variant="glass" size="sm">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <CircleDollarSign className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Custo (ativas + concl.)</p>
-                <p className="text-lg font-semibold tabular-nums">{formatBRL(totalCost)}</p>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          <ListStatTile
+            icon={CalendarClock}
+            label="Agendadas"
+            value={statusCounts.agendada}
+            accent={STATUS_TONE.info.bg}
+          />
+          <ListStatTile
+            icon={Wrench}
+            label="Em andamento"
+            value={statusCounts.em_andamento}
+            accent={STATUS_TONE.warning.bg}
+          />
+          <ListStatTile
+            icon={CheckCircle2}
+            label="Concluídas"
+            value={statusCounts.concluida}
+            accent={STATUS_TONE.success.bg}
+          />
+          <ListStatTile
+            icon={CircleDollarSign}
+            label="Custo (ativas + concl.)"
+            value={formatBRL(totalCost)}
+            accent={STATUS_TONE.neutral.bg}
+          />
         </div>
       )}
 
@@ -409,7 +450,7 @@ export function MaintenanceView() {
                     </div>
                   )}
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label>
                         Tipo <span className="text-destructive">*</span>
@@ -449,7 +490,7 @@ export function MaintenanceView() {
                     />
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="maint-oficina">Oficina / fornecedor</Label>
                       <Input
@@ -526,153 +567,123 @@ export function MaintenanceView() {
         <CardHeader className="flex-col items-start gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle className="text-base">Histórico de manutenções</CardTitle>
         </CardHeader>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-y bg-muted/40">
-                <th className="px-5 py-3 text-left font-medium text-muted-foreground">Veículo</th>
-                <th className="px-5 py-3 text-left font-medium text-muted-foreground">Tipo</th>
-                <th className="px-5 py-3 text-left font-medium text-muted-foreground">Descrição</th>
-                <th className="px-5 py-3 text-left font-medium text-muted-foreground">Oficina</th>
-                <th className="px-5 py-3 text-left font-medium text-muted-foreground">Prevista</th>
-                <th className="px-5 py-3 text-right font-medium text-muted-foreground">Km</th>
-                <th className="px-5 py-3 text-right font-medium text-muted-foreground">Custo</th>
-                <th className="px-5 py-3 text-left font-medium text-muted-foreground">Status</th>
-                {canManage && (
-                  <th className="px-5 py-3 text-left font-medium text-muted-foreground">Ações</th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {loadingList ? (
-                <tr>
-                  <td
-                    colSpan={canManage ? 9 : 8}
-                    className="px-5 py-10 text-center text-muted-foreground"
-                  >
-                    Carregando histórico...
-                  </td>
-                </tr>
-              ) : listError ? (
-                <tr>
-                  <td
-                    colSpan={canManage ? 9 : 8}
-                    className="px-5 py-10 text-center text-destructive"
-                  >
-                    Não foi possível carregar manutenções. Verifique se a API está no ar.
-                  </td>
-                </tr>
-              ) : filteredMaintenances.length === 0 ? (
-                <tr>
-                  <td colSpan={canManage ? 9 : 8} className="p-0">
-                    <EmptyState
-                      title={
-                        hasActive
-                          ? "Nenhuma manutenção encontrada"
-                          : "Nenhuma manutenção registrada"
-                      }
-                      description={
-                        hasActive
-                          ? "Tente ajustar a busca ou os filtros."
-                          : "Agende a primeira manutenção usando o formulário acima."
-                      }
-                      className="rounded-none border-0"
-                    />
-                  </td>
-                </tr>
-              ) : (
-                filteredMaintenances.map((item) => {
-                  const truck = truckMap.get(item.truck_id)
-                  return (
-                    <tr
-                      key={item.id}
-                      className="border-b transition-colors last:border-0 hover:bg-muted/30"
+        {loadingList ? (
+          <p className="border-t px-5 py-10 text-center text-sm text-muted-foreground">
+            Carregando histórico...
+          </p>
+        ) : listError ? (
+          <p className="border-t px-5 py-10 text-center text-sm text-destructive">
+            Não foi possível carregar manutenções. Verifique se a API está no ar.
+          </p>
+        ) : filteredMaintenances.length === 0 ? (
+          <EmptyState
+            title={hasActive ? "Nenhuma manutenção encontrada" : "Nenhuma manutenção registrada"}
+            description={
+              hasActive
+                ? "Tente ajustar a busca ou os filtros."
+                : "Agende a primeira manutenção usando o formulário acima."
+            }
+            className="rounded-none border-0"
+          />
+        ) : (
+          <>
+            {/* Celular: um cartão por manutenção, sem rolagem lateral. */}
+            <ul className="divide-y border-t md:hidden">
+              {filteredMaintenances.map((item) => (
+                <li key={item.id} className="space-y-1.5 px-4 py-3 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link
+                      href={`/dashboard/frota/${item.truck_id}`}
+                      className="min-w-0 font-medium text-primary hover:underline"
                     >
-                      <td className="px-5 py-3">
-                        <Link
-                          href={`/dashboard/frota/${item.truck_id}`}
-                          className="font-medium text-primary hover:underline"
+                      {truckName(item)}
+                    </Link>
+                    <Badge variant={STATUS_VARIANT[item.status]} className="shrink-0">
+                      {STATUS_LABELS[item.status]}
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground">
+                    {[TYPE_LABELS[item.tipo], item.descricao, item.oficina].filter(Boolean).join(" · ")}
+                  </p>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-xs tabular-nums text-muted-foreground">
+                      {[
+                        formatDate(item.data_agendada),
+                        item.km_na_manutencao != null ? formatKm(item.km_na_manutencao) : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    {item.custo != null && (
+                      <span className="shrink-0 font-semibold tabular-nums">{formatBRL(item.custo)}</span>
+                    )}
+                  </div>
+                  {canManage && renderActions(item)}
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-y bg-muted/40">
+                    <th className="px-5 py-3 text-left font-medium text-muted-foreground">Veículo</th>
+                    <th className="px-5 py-3 text-left font-medium text-muted-foreground">Tipo</th>
+                    <th className="px-5 py-3 text-left font-medium text-muted-foreground">Descrição</th>
+                    <th className="px-5 py-3 text-left font-medium text-muted-foreground">Oficina</th>
+                    <th className="px-5 py-3 text-left font-medium text-muted-foreground">Prevista</th>
+                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">Km</th>
+                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">Custo</th>
+                    <th className="px-5 py-3 text-left font-medium text-muted-foreground">Status</th>
+                    {canManage && (
+                      <th className="px-5 py-3 text-left font-medium text-muted-foreground">Ações</th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredMaintenances.map((item) => {
+                      return (
+                        <tr
+                          key={item.id}
+                          className="border-b transition-colors last:border-0 hover:bg-muted/30"
                         >
-                          {getTruckLabel(trucks, item.truck_id) ??
-                            truck?.plate ??
-                            item.truck_id.slice(0, 8)}
-                        </Link>
-                      </td>
-                      <td className="px-5 py-3">
-                        <Badge variant="outline">{TYPE_LABELS[item.tipo]}</Badge>
-                      </td>
-                      <td className="px-5 py-3 text-muted-foreground">{item.descricao ?? "—"}</td>
-                      <td className="px-5 py-3 text-muted-foreground">{item.oficina ?? "—"}</td>
-                      <td className="px-5 py-3">{formatDate(item.data_agendada)}</td>
-                      <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">
-                        {item.km_na_manutencao != null ? formatKm(item.km_na_manutencao) : "—"}
-                      </td>
-                      <td className="px-5 py-3 text-right font-semibold tabular-nums">
-                        {item.custo != null ? formatBRL(item.custo) : "—"}
-                      </td>
-                      <td className="px-5 py-3">
-                        <Badge variant={STATUS_VARIANT[item.status]}>
-                          {STATUS_LABELS[item.status]}
-                        </Badge>
-                      </td>
-                      {canManage && (
-                        <td className="px-5 py-3">
-                          <div className="flex flex-wrap gap-1">
-                            {item.status === "agendada" && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 gap-1"
-                                disabled={actionLoading === item.id}
-                                onClick={() =>
-                                  openConfirm(item.id, "em_andamento", "Manutenção iniciada")
-                                }
-                              >
-                                <Play className="h-3.5 w-3.5" />
-                                Iniciar
-                              </Button>
-                            )}
-                            {item.status === "em_andamento" && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className={cn("h-8 gap-1", SEMANTIC.positive)}
-                                disabled={actionLoading === item.id}
-                                onClick={() =>
-                                  openConfirm(item.id, "concluida", "Manutenção concluída")
-                                }
-                              >
-                                <Wrench className="h-3.5 w-3.5" />
-                                Concluir
-                              </Button>
-                            )}
-                            {(item.status === "agendada" || item.status === "em_andamento") && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 gap-1 text-destructive hover:text-destructive"
-                                disabled={actionLoading === item.id}
-                                onClick={() =>
-                                  openConfirm(item.id, "cancelada", "Manutenção cancelada")
-                                }
-                              >
-                                <XCircle className="h-3.5 w-3.5" />
-                                Cancelar
-                              </Button>
-                            )}
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                          <td className="px-5 py-3">
+                            <Link
+                              href={`/dashboard/frota/${item.truck_id}`}
+                              className="font-medium text-primary hover:underline"
+                            >
+                              {truckName(item)}
+                            </Link>
+                          </td>
+                          <td className="px-5 py-3">
+                            <Badge variant="outline">{TYPE_LABELS[item.tipo]}</Badge>
+                          </td>
+                          <td className="px-5 py-3 text-muted-foreground">{item.descricao ?? "—"}</td>
+                          <td className="px-5 py-3 text-muted-foreground">{item.oficina ?? "—"}</td>
+                          <td className="px-5 py-3">{formatDate(item.data_agendada)}</td>
+                          <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">
+                            {item.km_na_manutencao != null ? formatKm(item.km_na_manutencao) : "—"}
+                          </td>
+                          <td className="px-5 py-3 text-right font-semibold tabular-nums">
+                            {item.custo != null ? formatBRL(item.custo) : "—"}
+                          </td>
+                          <td className="px-5 py-3">
+                            <Badge variant={STATUS_VARIANT[item.status]}>
+                              {STATUS_LABELS[item.status]}
+                            </Badge>
+                          </td>
+                          {canManage && (
+                            <td className="px-5 py-3">
+                              {renderActions(item)}
+                            </td>
+                          )}
+                        </tr>
+                      )
+                    })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </Card>
 
       <ConfirmDialog

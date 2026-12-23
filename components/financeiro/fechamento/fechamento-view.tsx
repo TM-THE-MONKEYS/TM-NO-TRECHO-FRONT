@@ -84,7 +84,7 @@ export function FechamentoView() {
       {overview.error ? (
         <QueryErrorState onRetry={() => void overview.mutate()} />
       ) : (
-        <div className="grid gap-4 lg:h-[calc(100dvh-12rem)] lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-4 lg:h-[calc(100dvh-12rem)] lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
           <div className={cn("min-h-0", driverId && "hidden lg:flex lg:flex-col")}>
             <SettlementOverviewList
               data={overview.data}

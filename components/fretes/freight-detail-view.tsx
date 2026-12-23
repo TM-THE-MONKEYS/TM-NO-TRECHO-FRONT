@@ -383,7 +383,7 @@ export function FreightDetailView({ id }: { id: string }) {
             <CardTitle className="text-base">Odômetro da viagem</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   KM inicial
@@ -425,12 +425,16 @@ export function FreightDetailView({ id }: { id: string }) {
             )}
             <div className="flex flex-wrap gap-2">
               {canManageTrip && tripPending && (
-                <Button size="sm" onClick={() => setStartTripOpen(true)}>
+                <Button className="h-11 w-full sm:h-9 sm:w-auto" onClick={() => setStartTripOpen(true)}>
                   Iniciar viagem
                 </Button>
               )}
               {canEndOdometer && (
-                <Button size="sm" variant="outline" onClick={() => setEndOdoOpen(true)}>
+                <Button
+                  variant="outline"
+                  className="h-11 w-full sm:h-9 sm:w-auto"
+                  onClick={() => setEndOdoOpen(true)}
+                >
                   Registrar KM final
                 </Button>
               )}
@@ -497,7 +501,7 @@ export function FreightDetailView({ id }: { id: string }) {
           <CardHeader>
             <CardTitle className="text-base">Operação — motorista e veículo</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Motorista</Label>
               <Select
@@ -604,7 +608,7 @@ export function FreightDetailView({ id }: { id: string }) {
           {canAddOccurrence ? (
             <Card variant="glass" size="sm">
               <CardContent className="space-y-4 pt-6">
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="occ-type">Tipo de ocorrência</Label>
                     <Select value={occType} onValueChange={setOccType}>
@@ -654,7 +658,7 @@ export function FreightDetailView({ id }: { id: string }) {
                     </div>
 
                     {occCostEnabled && (
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="space-y-2">
                           <Label htmlFor="occ-cost-tipo">Tipo de custo</Label>
                           <Select value={occCostTipo} onValueChange={setOccCostTipo}>

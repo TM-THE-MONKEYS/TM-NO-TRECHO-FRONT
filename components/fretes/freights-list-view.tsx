@@ -258,7 +258,7 @@ export function FreightsListView() {
       }
       stats={
         !isLoading ? (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <ListStatTile
               icon={TrendingUp}
               label="Faturamento bruto"
@@ -266,6 +266,7 @@ export function FreightsListView() {
                 loadingSummary ? "..." : summaryError ? "—" : formatBRL(summary?.faturamento_bruto ?? 0)
               }
               accent={STATUS_TONE.success.bg}
+              className="col-span-2 sm:col-span-1"
             />
             <ListStatTile
               icon={TrendingDown}
@@ -365,7 +366,7 @@ export function FreightsListView() {
                   />
                 }
               >
-                <CardContent className="flex items-center gap-4 py-4 pl-5 pr-4">
+                <CardContent className="flex flex-col gap-3 py-4 pl-5 pr-4 sm:flex-row sm:items-center sm:gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex flex-wrap items-center gap-2">
                       <span className="font-bold tracking-tight">{f.code}</span>
@@ -389,7 +390,7 @@ export function FreightsListView() {
                     </div>
 
                     <p className="flex items-center gap-1 text-sm font-medium text-foreground/80">
-                      <span className="truncate">{formatFreightRouteShort(f)}</span>
+                      <span className="min-w-0 sm:truncate">{formatFreightRouteShort(f)}</span>
                       {(f.stops?.length ?? 0) > 0 && (
                         <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[10px]">
                           {f.stops!.length + 1} entregas
@@ -411,8 +412,8 @@ export function FreightsListView() {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 flex-col items-end gap-2">
-                    <div className="text-right">
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/60 pt-3 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:pt-0">
+                    <div className="sm:text-right">
                       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Valor
                       </p>
@@ -433,7 +434,7 @@ export function FreightsListView() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 gap-1 px-2 text-[11px] font-medium"
+                        className="h-10 gap-1 px-3 text-sm font-medium max-sm:w-full sm:h-7 sm:px-2 sm:text-[11px]"
                         disabled={isAdvancing}
                         onClick={(e) => handleAdvance(e, f)}
                       >
@@ -449,7 +450,7 @@ export function FreightsListView() {
                     )}
                   </div>
 
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
+                  <ChevronRight className="hidden h-4 w-4 shrink-0 text-muted-foreground/50 transition-transform sm:block group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
                 </CardContent>
               </ClickableListCard>
             )

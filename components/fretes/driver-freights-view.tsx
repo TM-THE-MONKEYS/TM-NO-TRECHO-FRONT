@@ -271,12 +271,13 @@ export function DriverFreightsView() {
       }
       stats={
         linkedDriverId && !isLoading ? (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <ListStatTile
               icon={Package}
               label="Nesta competência"
               value={data?.total ?? items.length}
               accent={STATUS_TONE.info.bg}
+              className="col-span-2 sm:col-span-1"
             />
             <ListStatTile
               icon={Truck}
@@ -367,7 +368,7 @@ export function DriverFreightsView() {
                   />
                 }
               >
-                <CardContent className="flex items-center gap-4 py-4 pl-5 pr-4">
+                <CardContent className="flex flex-col gap-3 py-4 pl-5 pr-4 sm:flex-row sm:items-center sm:gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex flex-wrap items-center gap-2">
                       <span className="font-bold tracking-tight">{f.code}</span>
@@ -380,7 +381,7 @@ export function DriverFreightsView() {
                     </div>
 
                     <p className="flex items-center gap-1 text-sm font-medium text-foreground/80">
-                      <span className="truncate">{formatFreightRouteShort(f)}</span>
+                      <span className="min-w-0 sm:truncate">{formatFreightRouteShort(f)}</span>
                       {(f.stops?.length ?? 0) > 0 && (
                         <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[10px]">
                           {f.stops!.length + 1} entregas
@@ -404,11 +405,11 @@ export function DriverFreightsView() {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 flex-col items-end gap-2">
+                  <div className="flex shrink-0 flex-col gap-2 empty:hidden sm:items-end">
                     {canStatus && needsTripStart(f) ? (
                       <Button
                         size="sm"
-                        className="h-7 gap-1 px-2 text-[11px] font-medium"
+                        className="h-11 gap-1 px-4 text-sm font-medium max-sm:w-full sm:h-7 sm:px-2 sm:text-[11px]"
                         onClick={(e) => {
                           e.stopPropagation()
                           setStartTripFreight(f)
@@ -423,7 +424,7 @@ export function DriverFreightsView() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 gap-1 px-2 text-[11px] font-medium"
+                        className="h-11 gap-1 px-4 text-sm font-medium max-sm:w-full sm:h-7 sm:px-2 sm:text-[11px]"
                         disabled={isAdvancing}
                         onClick={(e) => {
                           e.stopPropagation()
@@ -436,7 +437,7 @@ export function DriverFreightsView() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-7 gap-1 px-2 text-[11px] font-medium"
+                        className="h-11 gap-1 px-4 text-sm font-medium max-sm:w-full sm:h-7 sm:px-2 sm:text-[11px]"
                         disabled={isAdvancing}
                         onClick={(e) => handleAdvance(e, f)}
                       >
@@ -452,7 +453,7 @@ export function DriverFreightsView() {
                     ) : null}
                   </div>
 
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
+                  <ChevronRight className="hidden h-4 w-4 shrink-0 text-muted-foreground/50 transition-transform sm:block group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
                 </CardContent>
               </ClickableListCard>
             )

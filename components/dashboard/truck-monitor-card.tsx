@@ -116,7 +116,9 @@ function TripActions({ freight }: { freight: FreightOrder }) {
       {maps ? (
         <Button asChild variant="outline" size="sm" className={btn}>
           <a href={maps} {...EXTERNAL_LINK_PROPS} aria-label={`Abrir destino ${place} no Google Maps (nova aba)`}>
-            Google Maps
+            <span>
+              <span className="hidden sm:inline">Google </span>Maps
+            </span>
             <ExternalLink aria-hidden />
           </a>
         </Button>

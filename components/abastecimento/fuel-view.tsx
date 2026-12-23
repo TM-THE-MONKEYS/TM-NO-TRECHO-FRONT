@@ -24,6 +24,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { FuelEditDialog } from "@/components/abastecimento/fuel-edit-dialog"
 import { FilterBar } from "@/components/shared/filter-bar"
 import { EmptyState } from "@/components/shared/empty-state"
+import { ListStatTile } from "@/components/shared/list-stat-tile"
 import { useAuth } from "@/components/providers/auth-provider"
 import { listFreights } from "@/lib/api/services/freight"
 import { listAllFuelRefills, registerFuelRefill, deleteFuelRefill, type FuelRefill } from "@/lib/api/services/fuel"
@@ -55,12 +56,17 @@ import { usePermission } from "@/hooks/use-permission"
 import { useFocusNewForm } from "@/hooks/use-new-form-param"
 import { isAdminRole, PERMISSIONS } from "@/lib/rbac/permissions"
 import { FREIGHT_STATUS_LABELS } from "@/lib/freight/status"
-import { SEMANTIC } from "@/lib/ui/status-colors"
+import { SEMANTIC, STATUS_TONE } from "@/lib/ui/status-colors"
 import { cn } from "@/lib/utils"
 
 function formatDate(dateStr?: string) {
   if (!dateStr) return "—"
   return formatDateBR(dateStr)
+}
+
+function refillPlace(entry: FuelRefill) {
+  const place = entry.posto ?? entry.cidade ?? "Abastecimento"
+  return entry.posto && entry.cidade ? `${place} · ${entry.cidade}` : place
 }
 
 export function FuelView() {
@@ -270,6 +276,39 @@ export function FuelView() {
     }
   }
 
+  function freightCode(entry: FuelRefill) {
+    return (
+      freightMap.get(entry.freight_id)?.code ?? entry.freight_code ?? entry.freight_id.slice(0, 8)
+    )
+  }
+
+  function renderActions(entry: FuelRefill) {
+    return (
+      <div className="flex justify-end gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-10 w-10 md:h-8 md:w-8"
+          onClick={() => setEditRefill(entry)}
+          aria-label="Editar abastecimento"
+        >
+          <Pencil className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-10 w-10 md:h-8 md:w-8 text-destructive hover:text-destructive"
+          onClick={() => setDeleteRefill(entry)}
+          aria-label="Excluir abastecimento"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </div>
+    )
+  }
+
   return (
     <AppCanvas>
     <div className="space-y-8">
@@ -293,42 +332,26 @@ export function FuelView() {
 
       {/* KPI strip */}
       {!loadingRefills && visibleRefills.length > 0 && (
-        <div className="grid grid-cols-3 gap-4">
-          <Card variant="glass" size="sm">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <CircleDollarSign className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Total gasto</p>
-                <p className="text-lg font-semibold tabular-nums">{formatBRL(totalValue)}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card variant="glass" size="sm">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <Fuel className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Total em litros</p>
-                <p className="text-lg font-semibold tabular-nums">
-                  {totalLiters.toLocaleString("pt-BR")} L
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card variant="glass" size="sm">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <Route className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Abastecimentos</p>
-                <p className="text-lg font-semibold tabular-nums">{visibleRefills.length}</p>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4">
+          <ListStatTile
+            icon={CircleDollarSign}
+            label="Total gasto"
+            value={formatBRL(totalValue)}
+            accent={STATUS_TONE.info.bg}
+            className="col-span-2 sm:col-span-1"
+          />
+          <ListStatTile
+            icon={Fuel}
+            label="Total em litros"
+            value={`${totalLiters.toLocaleString("pt-BR")} L`}
+            accent={STATUS_TONE.info.bg}
+          />
+          <ListStatTile
+            icon={Route}
+            label="Registros"
+            value={visibleRefills.length}
+            accent={STATUS_TONE.info.bg}
+          />
         </div>
       )}
 
@@ -439,7 +462,7 @@ export function FuelView() {
                   <Separator />
 
                   {/* Value + Liters */}
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="fuel-valor">
                         Valor <span className="text-destructive">*</span>
@@ -521,133 +544,130 @@ export function FuelView() {
             {isMotorista ? "Meus abastecimentos" : "Histórico de abastecimentos"}
           </CardTitle>
         </CardHeader>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-y bg-muted/40">
-                <th className="px-5 py-3 text-left font-medium text-muted-foreground">Frete</th>
-                {!isMotorista && (
-                  <th className="px-5 py-3 text-left font-medium text-muted-foreground">Motorista</th>
-                )}
-                <th className="px-5 py-3 text-left font-medium text-muted-foreground">Descrição</th>
-                <th className="px-5 py-3 text-right font-medium text-muted-foreground">Km</th>
-                <th className="px-5 py-3 text-right font-medium text-muted-foreground">Litros</th>
-                <th className="px-5 py-3 text-right font-medium text-muted-foreground">Valor</th>
-                <th className="px-5 py-3 text-left font-medium text-muted-foreground">Data</th>
-                {canManageFuel && (
-                  <th className="px-5 py-3 text-right font-medium text-muted-foreground">Ações</th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {loadingRefills ? (
-                <tr>
-                  <td
-                    colSpan={canManageFuel ? (isMotorista ? 7 : 8) : isMotorista ? 6 : 7}
-                    className="px-5 py-10 text-center text-muted-foreground"
-                  >
-                    Carregando histórico...
-                  </td>
-                </tr>
-              ) : refillsError ? (
-                <tr>
-                  <td
-                    colSpan={canManageFuel ? (isMotorista ? 7 : 8) : isMotorista ? 6 : 7}
-                    className="px-5 py-10 text-center text-destructive"
-                  >
-                    Não foi possível carregar o histórico. Verifique se a API está no ar e tente
-                    novamente.
-                  </td>
-                </tr>
-              ) : searchFilteredRefills.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={canManageFuel ? (isMotorista ? 7 : 8) : isMotorista ? 6 : 7}
-                    className="p-0"
-                  >
-                    <EmptyState
-                      title={fuelSearch ? "Nenhum resultado encontrado" : "Nenhum abastecimento registrado"}
-                      description={
-                        fuelSearch
-                          ? "Tente ajustar o termo de busca."
-                          : isMotorista
-                            ? "Quando você registrar um abastecimento nos seus fretes, ele aparece aqui."
-                            : "Registre o primeiro abastecimento usando o formulário acima."
-                      }
-                      className="rounded-none border-0"
-                    />
-                  </td>
-                </tr>
-              ) : (
-                searchFilteredRefills.map((entry) => {
-                  const freight = freightMap.get(entry.freight_id)
-                  return (
-                    <tr
-                      key={entry.id}
-                      className="border-b transition-colors last:border-0 hover:bg-muted/30"
+        {loadingRefills ? (
+          <p className="border-t px-5 py-10 text-center text-sm text-muted-foreground">
+            Carregando histórico...
+          </p>
+        ) : refillsError ? (
+          <p className="border-t px-5 py-10 text-center text-sm text-destructive">
+            Não foi possível carregar o histórico. Verifique se a API está no ar e tente novamente.
+          </p>
+        ) : searchFilteredRefills.length === 0 ? (
+          <EmptyState
+            title={fuelSearch ? "Nenhum resultado encontrado" : "Nenhum abastecimento registrado"}
+            description={
+              fuelSearch
+                ? "Tente ajustar o termo de busca."
+                : isMotorista
+                  ? "Quando você registrar um abastecimento nos seus fretes, ele aparece aqui."
+                  : "Registre o primeiro abastecimento usando o formulário acima."
+            }
+            className="rounded-none border-0"
+          />
+        ) : (
+          <>
+            {/* Celular: um cartão por abastecimento, sem rolagem lateral. */}
+            <ul className="divide-y border-t md:hidden">
+              {searchFilteredRefills.map((entry) => (
+                <li key={entry.id} className="space-y-1 px-4 py-3 text-sm">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <Link
+                      href={`/dashboard/fretes/${entry.freight_id}`}
+                      className="min-w-0 truncate font-medium text-primary hover:underline"
                     >
-                      <td className="px-5 py-3">
-                        <Link
-                          href={`/dashboard/fretes/${entry.freight_id}`}
-                          className="font-medium text-primary hover:underline"
+                      {freightCode(entry)}
+                    </Link>
+                    <span className="shrink-0 font-semibold tabular-nums">
+                      {formatBRL(entry.valor_total)}
+                    </span>
+                  </div>
+                  <p className="text-muted-foreground">{refillPlace(entry)}</p>
+                  {!isMotorista && (
+                    <p className="text-muted-foreground">{resolveDriverDisplayName(entry, drivers)}</p>
+                  )}
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs tabular-nums text-muted-foreground">
+                      {[
+                        formatDate(entry.created_at),
+                        `${entry.litros.toLocaleString("pt-BR")} L`,
+                        entry.km_atual != null ? formatKm(entry.km_atual) : null,
+                      ]
+                        .filter(Boolean)
+                        // Quebra só entre um dado e outro, nunca entre número e unidade.
+                        .map((part) => part?.replaceAll(" ", "\u00a0"))
+                        .join(" · ")}
+                    </p>
+                    {canManageFuel && renderActions(entry)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-y bg-muted/40">
+                    <th className="px-5 py-3 text-left font-medium text-muted-foreground">Frete</th>
+                    {!isMotorista && (
+                      <th className="px-5 py-3 text-left font-medium text-muted-foreground">Motorista</th>
+                    )}
+                    <th className="px-5 py-3 text-left font-medium text-muted-foreground">Descrição</th>
+                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">Km</th>
+                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">Litros</th>
+                    <th className="px-5 py-3 text-right font-medium text-muted-foreground">Valor</th>
+                    <th className="px-5 py-3 text-left font-medium text-muted-foreground">Data</th>
+                    {canManageFuel && (
+                      <th className="px-5 py-3 text-right font-medium text-muted-foreground">Ações</th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {searchFilteredRefills.map((entry) => {
+                      return (
+                        <tr
+                          key={entry.id}
+                          className="border-b transition-colors last:border-0 hover:bg-muted/30"
                         >
-                          {freight?.code ?? entry.freight_code ?? entry.freight_id.slice(0, 8)}
-                        </Link>
-                      </td>
-                      {!isMotorista && (
-                        <td className="px-5 py-3 text-muted-foreground">
-                          {resolveDriverDisplayName(entry, drivers)}
-                        </td>
-                      )}
-                      <td className="px-5 py-3 text-muted-foreground">
-                        {entry.posto ?? entry.cidade ?? "Abastecimento"}
-                        {entry.posto && entry.cidade ? ` · ${entry.cidade}` : ""}
-                      </td>
-                      <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">
-                        {entry.km_atual != null ? formatKm(entry.km_atual) : "—"}
-                      </td>
-                      <td className="px-5 py-3 text-right tabular-nums">
-                        {entry.litros.toLocaleString("pt-BR")} L
-                      </td>
-                      <td className="px-5 py-3 text-right font-semibold tabular-nums">
-                        {formatBRL(entry.valor_total)}
-                      </td>
-                      <td className="px-5 py-3 text-muted-foreground">
-                        {formatDate(entry.created_at)}
-                      </td>
-                      {canManageFuel && (
-                        <td className="px-5 py-3 text-right">
-                          <div className="flex justify-end gap-1">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() => setEditRefill(entry)}
-                              aria-label="Editar abastecimento"
+                          <td className="px-5 py-3">
+                            <Link
+                              href={`/dashboard/fretes/${entry.freight_id}`}
+                              className="font-medium text-primary hover:underline"
                             >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:text-destructive"
-                              onClick={() => setDeleteRefill(entry)}
-                              aria-label="Excluir abastecimento"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                              {freightCode(entry)}
+                            </Link>
+                          </td>
+                          {!isMotorista && (
+                            <td className="px-5 py-3 text-muted-foreground">
+                              {resolveDriverDisplayName(entry, drivers)}
+                            </td>
+                          )}
+                          <td className="px-5 py-3 text-muted-foreground">
+                            {refillPlace(entry)}
+                          </td>
+                          <td className="px-5 py-3 text-right tabular-nums text-muted-foreground">
+                            {entry.km_atual != null ? formatKm(entry.km_atual) : "—"}
+                          </td>
+                          <td className="px-5 py-3 text-right tabular-nums">
+                            {entry.litros.toLocaleString("pt-BR")} L
+                          </td>
+                          <td className="px-5 py-3 text-right font-semibold tabular-nums">
+                            {formatBRL(entry.valor_total)}
+                          </td>
+                          <td className="px-5 py-3 text-muted-foreground">
+                            {formatDate(entry.created_at)}
+                          </td>
+                          {canManageFuel && (
+                            <td className="px-5 py-3 text-right">
+                              {renderActions(entry)}
+                            </td>
+                          )}
+                        </tr>
+                      )
+                    })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </Card>
 
       {editRefill && (
