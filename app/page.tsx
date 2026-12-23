@@ -18,7 +18,7 @@ export default function HomePage() {
   const year = new Date().getFullYear()
 
   return (
-    <div className="flex min-h-dvh bg-background">
+    <div className="flex min-h-dvh flex-col bg-background lg:flex-row">
       <ForceLightTheme />
 
       {/* Painel da marca (telas grandes) */}
@@ -61,13 +61,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Acesso */}
-      <main className="flex flex-1 flex-col px-6 py-8 sm:px-10 lg:px-8 xl:px-10">
-        <div className="lg:hidden">
-          <NoTrechoMark size="large" />
-        </div>
+      {/* Capa da marca (celular e tablet): o cartão de acesso sobe por cima da foto. */}
+      <section
+        aria-label={siteConfig.name}
+        className="relative flex h-[21rem] shrink-0 flex-col justify-between overflow-hidden bg-[#061230] px-6 pb-14 pt-7 text-white [@media(max-height:42rem)]:h-[16rem] sm:h-[26rem] sm:px-10 sm:pt-10 lg:hidden"
+      >
+        <div
+          className="absolute inset-0 bg-cover bg-[position:60%_38%]"
+          style={{ backgroundImage: `url(${siteConfig.branding.loginImageMobile})` }}
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,18,48,0.92)_0%,rgba(6,18,48,0.6)_28%,rgba(6,18,48,0.05)_52%,rgba(6,18,48,0.55)_70%,rgba(6,18,48,0.95)_92%)]"
+          aria-hidden
+        />
+        <NoTrechoMark tone="light" size="large" className="relative" />
+        <p className="relative max-w-xs text-lg font-semibold leading-snug tracking-tight text-balance sm:max-w-md sm:text-2xl">
+          Sua transportadora, do pátio à entrega.
+        </p>
+      </section>
 
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-8">
+      {/* Acesso */}
+      <main className="relative z-10 -mt-8 flex flex-1 flex-col rounded-t-[2rem] bg-background px-6 pb-6 pt-8 sm:px-10 lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-8 lg:py-8 xl:px-10">
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col pb-8 lg:justify-center lg:py-8">
           <div className="mb-6 space-y-2">
             <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Entrar

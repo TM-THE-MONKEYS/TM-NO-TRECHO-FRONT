@@ -143,7 +143,8 @@ export function FinanceView() {
               </Button>
               <Button size="sm" onClick={() => setEntryDialog({ open: true })}>
                 <Plus className="h-4 w-4" />
-                Novo lançamento
+                <span className="sm:hidden">Lançamento</span>
+                <span className="hidden sm:inline">Novo lançamento</span>
               </Button>
               <Button
                 variant="outline"

@@ -1,6 +1,8 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import type { LucideIcon } from "lucide-react"
 import { useActiveRoute } from "@/hooks/use-active-route"
 import { useAuth } from "@/components/providers/auth-provider"
@@ -10,6 +12,18 @@ import { cn } from "@/lib/utils"
 
 export function AppNavStrip() {
   const { user } = useAuth()
+  const pathname = usePathname()
+  const navRef = useRef<HTMLElement>(null)
+  const role = user?.role
+
+  // Celular: a faixa não cabe inteira; deixa o módulo atual sempre à vista.
+  useEffect(() => {
+    const nav = navRef.current
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!nav || !active) return
+    nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2
+  }, [pathname, role])
+
   const routes = user
     ? getAllowedNavRoutes(user.role, user.permissions).map((route) => ({
         ...route,
@@ -19,7 +33,8 @@ export function AppNavStrip() {
 
   return (
     <nav
-      className="overflow-x-auto border-t border-border/50 text-chrome-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      ref={navRef}
+      className="relative overflow-x-auto border-t border-border/50 text-chrome-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       aria-label="Módulos"
     >
       <div className="flex h-12 min-w-max items-center gap-1 px-4 md:px-6">

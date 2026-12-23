@@ -34,7 +34,7 @@ function PendingRow({ item }: { item: PendingItem }) {
             {item.title}
           </span>
           {item.detail ? (
-            <span className="mt-0.5 block truncate text-xs text-muted-foreground">{item.detail}</span>
+            <span className="mt-0.5 line-clamp-2 text-xs sm:line-clamp-1 text-muted-foreground">{item.detail}</span>
           ) : null}
         </span>
         <span className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-primary">

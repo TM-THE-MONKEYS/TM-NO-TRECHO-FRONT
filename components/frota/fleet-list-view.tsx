@@ -145,7 +145,7 @@ export function FleetListView() {
       }
       stats={
         <div className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3">
             <ListStatTile
               icon={TrendingUp}
               label="Faturamento bruto"
@@ -191,7 +191,7 @@ export function FleetListView() {
       }
     >
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Skeleton className="h-36 rounded-xl" />
           <Skeleton className="h-36 rounded-xl" />
         </div>
@@ -225,7 +225,7 @@ export function FleetListView() {
         />
       ) : (
         <div className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {withStatus.map(({ truck: t, effectiveStatus }) => (
             <ClickableListCard
               key={t.id}
@@ -238,14 +238,17 @@ export function FleetListView() {
             >
               <CardContent className="p-4 pl-5">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-lg font-semibold">{t.plate}</p>
                     <p className="text-sm text-muted-foreground">
                       {t.brand} {t.model} · {t.year}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={effectiveStatus === "disponivel" ? "success" : "secondary"}>
+                  <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                    <Badge
+                      variant={effectiveStatus === "disponivel" ? "success" : "secondary"}
+                      className="whitespace-nowrap"
+                    >
                       {TRUCK_STATUS_LABELS[effectiveStatus] ?? effectiveStatus}
                     </Badge>
                     {canWrite && (

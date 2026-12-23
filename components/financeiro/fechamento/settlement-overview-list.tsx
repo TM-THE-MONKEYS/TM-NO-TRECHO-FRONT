@@ -63,7 +63,7 @@ export function SettlementOverviewList({
 
   return (
     <div className="glass flex min-h-0 flex-col overflow-hidden">
-      <div className="grid grid-cols-3 gap-2 border-b p-4 text-center">
+      <div className="grid grid-cols-3 items-end gap-2 border-b px-3 py-4 sm:px-4 text-center">
         <Total label="Comissões a pagar" value={data?.totals.comissoes_a_pagar} />
         <Total label="Adiantado" value={data?.totals.adiantamentos_abertos} />
         <Total label="Líquido" value={data?.totals.liquido} strong />
@@ -135,8 +135,8 @@ export function SettlementOverviewList({
 function Total({ label, value, strong }: { label: string; value?: number; strong?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="truncate text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className={cn("mt-0.5 truncate text-sm tabular-nums", strong && "font-semibold")}>
+      <p className="text-[11px] uppercase leading-tight tracking-wide text-muted-foreground">{label}</p>
+      <p className={cn("mt-0.5 whitespace-nowrap text-[13px] tabular-nums tracking-tight sm:text-sm", strong && "font-semibold")}>
         {value == null ? "—" : formatBRL(value)}
       </p>
     </div>

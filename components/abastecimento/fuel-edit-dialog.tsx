@@ -74,7 +74,7 @@ export function FuelEditDialog({ refill, onClose, onSaved }: FuelEditDialogProps
       description="Ajuste valor, litros, posto, data ou quilometragem."
       onSubmit={handleSave}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField label="Valor (R$)" htmlFor="edit-fuel-valor" required>
           <Input
             id="edit-fuel-valor"

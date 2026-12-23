@@ -9,7 +9,8 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex h-11 items-center justify-center rounded-xl border border-border/60 bg-muted/60 p-1 text-muted-foreground",
+        // Mais abas que a largura da tela: a faixa rola, a página não alarga.
+        "inline-flex h-11 max-w-full items-center justify-start overflow-x-auto rounded-xl [scrollbar-width:none] border border-border/60 bg-muted/60 p-1 text-muted-foreground",
         className,
       )}
       {...props}
@@ -21,7 +22,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:liquid-control data-[state=active]:bg-card data-[state=active]:text-foreground",
+        "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:liquid-control data-[state=active]:bg-card data-[state=active]:text-foreground",
         className,
       )}
       {...props}

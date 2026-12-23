@@ -94,7 +94,7 @@ export function CepAddressFields<T extends FieldValues>({
       {!nested && <legend className="px-1 text-sm font-medium">{title}</legend>}
       {nested && <p className="text-sm font-medium">{title}</p>}
 
-      <div className="grid gap-4 sm:grid-cols-[140px_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[140px_1fr]">
         <div className="space-y-2">
           <Label htmlFor={String(cepKey)}>CEP</Label>
           <div className="relative">
@@ -132,7 +132,7 @@ export function CepAddressFields<T extends FieldValues>({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="space-y-2">
           <Label htmlFor={String(neighborhoodKey)}>Bairro</Label>
           <Input id={String(neighborhoodKey)} {...register(neighborhoodKey)} />

@@ -127,7 +127,7 @@ export function TruckForm({ truckId }: { truckId?: string }) {
         <Input id="plate" {...register("plate")} placeholder="ABC1D23" disabled={isEdit} />
         {errors.plate && <p className="text-sm text-destructive">{errors.plate.message}</p>}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="brand">Marca</Label>
           <Input id="brand" {...register("brand")} />
@@ -139,7 +139,7 @@ export function TruckForm({ truckId }: { truckId?: string }) {
           {errors.model && <p className="text-sm text-destructive">{errors.model.message}</p>}
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="year">Ano</Label>
           <Input id="year" type="number" {...register("year")} />
@@ -153,7 +153,7 @@ export function TruckForm({ truckId }: { truckId?: string }) {
           )}
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="capacity_kg">Capacidade (kg)</Label>
           <Input id="capacity_kg" type="number" min={1} {...register("capacity_kg")} placeholder="30000" />

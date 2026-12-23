@@ -37,14 +37,19 @@ function StatTile({ stat }: { stat: TodayStat }) {
         <span
           className={cn(
             "block font-semibold leading-none tracking-tight tabular-nums",
-            isMoney ? "text-2xl md:text-3xl" : "text-3xl",
+            isMoney ? "text-xl min-[24rem]:text-2xl md:text-3xl" : "text-3xl",
           )}
         >
           {stat.value}
         </span>
         <span className="mt-2 block text-sm leading-snug text-muted-foreground">
           {stat.label}
-          {stat.hint ? <span className="whitespace-nowrap"> · {stat.hint}</span> : null}
+          {stat.hint ? (
+            <>
+              <span className="hidden sm:inline"> · </span>
+              <span className="block whitespace-nowrap sm:inline">{stat.hint}</span>
+            </>
+          ) : null}
         </span>
       </span>
     </Link>
