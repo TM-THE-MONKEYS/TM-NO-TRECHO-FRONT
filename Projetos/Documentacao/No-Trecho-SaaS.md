@@ -30,14 +30,14 @@ Conta **opcional**, só admin:
 | Senha própria | `/dashboard/conta/alterar-senha` (motorista + staff) |
 | Login motorista | CPF + senha |
 
-Detalhe no vault RAG: `05-Projetos/TM Transportadora - Conta Motorista.md`.
+Detalhe no vault RAG: `05-Projetos/No Trecho - Conta Motorista.md`.
 
 ## Links
 
 - Contrato API: `docs/API-FRONTEND.md` / back `docs/`
 - ADR tenant: `docs/ADR-001-multi-tenant.md`
 - UX: `docs/UX_GUIDELINES.md`
-- Vault: [[TM Transportadora]]
+- Vault: [[No Trecho]]
 
 ## Status
 
