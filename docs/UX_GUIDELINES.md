@@ -102,7 +102,18 @@ Rotas de menu vêm de `getAllowedNavRoutes` (RBAC). Ordem: Início, Monitorament
 
 ## Monitoramento (`/dashboard`, só admin)
 
-Tela de "olhar a operação agora": cabeçalho → contadores → filtros → grade de cards por caminhão. Sem KPIs financeiros (link "Ver financeiro" para quem tem `finance:read`).
+Tela de "olhar a operação agora": cabeçalho → painéis → filtros → grade de cards por caminhão. Sem KPIs financeiros (link "Ver financeiro" para quem tem `finance:read`).
+
+| Painel | Mostra | Interação |
+|---|---|---|
+| Frota agora | % em viagem sobre a frota em operação (sem inativos), barra por estado | legenda filtra a grade (`?estado=`) |
+| Números | Entregas hoje, atrasadas, viagens a iniciar, fretes sem motorista | os dois primeiros abrem o dia na agenda |
+| Agenda de entregas | fretes ativos por prazo: atrasadas + 7 dias (dia civil de São Paulo) | tocar na coluna lista os fretes do dia |
+| Precisa de você | mesma lista do Início, com as entregas atrasadas na frente | cada item abre o destino |
+| Fretes por mês | 6 meses, mesma chave SWR da Frota (`freights-per-truck`); não segue o filtro de filial nem a atualização de 60 s | link para a Frota |
+
+- Regras puras em `lib/fleet/monitor-dashboard.ts` (com teste). Os painéis usam as listas de `useFleetMonitor`; a única chamada a mais é a de fretes por mês.
+- Se os fretes não carregarem, os números mostram "—", nunca zero.
 
 | Estado | Regra (`lib/fleet/monitor-status.ts`) | Tom | Ícone | Texto |
 |---|---|---|---|---|
@@ -115,7 +126,7 @@ Tela de "olhar a operação agora": cabeçalho → contadores → filtros → gr
 - **Cor nunca é o único sinal:** todo estado tem bolinha + ícone + texto, e a borda esquerda do card repete o tom.
 - Mapa próprio `MONITOR_STATE_TONE`. Na Frota, `TRUCK_STATUS_TONE` continua (disponível = verde), porque lá a pergunta é "disponível para frete?".
 - Selos amarelos (aviso dentro do card, não mudam o estado nem os contadores): manutenção prevista em ≤ 30 dias e CNH do motorista do frete vencida ou vencendo em ≤ 30 dias.
-- Contadores batem com a cor dos cards: Em viagem (verde) + Parados (vermelho) + Atenção (amarelo) + inativos (cinza, citados no Total) = Total.
+- Contadores ("Frota agora") batem com a cor dos cards: Em viagem (verde) + Parados (vermelho) + Atenção (amarelo) + inativos (cinza) = Total.
 - "Atualizado há X" no card usa `updated_at` do frete (a lista ainda não traz a hora de início da viagem).
 - Waze / Google Maps: só cidade/UF do destino, URL-encoded, nova aba com `rel="noopener noreferrer"`, sem API key (`lib/navigation/route-links.ts`).
 - Mini mapa da rota (140 px) só em "Em viagem" e "Viagem atribuída, não iniciada" (`monitorStateShowsRouteMap`); parado, manutenção e inativo sem mapa. Clique no mapa abre o frete (não o caminhão). Ver "Mini mapa da rota" abaixo.
