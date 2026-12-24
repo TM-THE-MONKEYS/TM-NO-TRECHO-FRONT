@@ -1,7 +1,7 @@
 ---
 tags: [desenvolvimento, performance, documentacao, auto-gerado]
 data_criacao: 2026-10-30
-projeto: TM-TRANSPORTADORA
+projeto: NO-TRECHO
 ---
 
 # Diagnóstico de lentidão — 2026-10-30

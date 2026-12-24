@@ -40,5 +40,5 @@ Front e back são **repositórios separados**. Mexer **só** no repo que o usuá
 
 ## Repositórios
 
-- Front: `TM-THE-MONKEYS/TM-TRANSPORTADORA-FRONT`
-- Back: `TM-THE-MONKEYS/TM-TRANSPORTADORA-BACK`
+- Front: `TM-THE-MONKEYS/TM-NO-TRECHO-FRONT`
+- Back: `TM-THE-MONKEYS/TM-NO-TRECHO-BACK`
