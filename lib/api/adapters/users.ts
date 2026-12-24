@@ -1,5 +1,5 @@
 import type { UserRead } from "@/types"
-import type { CreateUserInput } from "@/lib/api/services/users"
+import type { CreateUserInput, UpdateUserInput } from "@/lib/api/services/users"
 
 export function toUserCreatePayload(input: CreateUserInput): Record<string, unknown> {
   return {
@@ -9,6 +9,16 @@ export function toUserCreatePayload(input: CreateUserInput): Record<string, unkn
     role: input.role,
     is_active: input.is_active ?? true,
   }
+}
+
+/** Só manda o que mudou. */
+export function toUserUpdatePayload(input: UpdateUserInput): Record<string, unknown> {
+  const payload: Record<string, unknown> = {}
+  if (input.nome !== undefined) payload.nome = input.nome.trim()
+  if (input.email !== undefined) payload.email = input.email.trim().toLowerCase()
+  if (input.role !== undefined) payload.role = input.role
+  if (input.is_active !== undefined) payload.is_active = input.is_active
+  return payload
 }
 
 export function normalizeUserRead(raw: Record<string, unknown>): UserRead {
