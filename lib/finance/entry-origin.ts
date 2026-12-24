@@ -1,4 +1,6 @@
-/** Origem do lançamento a partir da chave em `observacoes`. */
+import type { FinanceEntry } from "@/types"
+
+/** Origem do lançamento a partir da chave que a API grava nos automáticos. */
 
 export type FinanceEntryOrigin =
   | "manual"
@@ -19,14 +21,18 @@ const ORIGIN_LABELS: Record<FinanceEntryOrigin, string> = {
   custo_frete: "Viagem",
 }
 
-export function resolveFinanceEntryOrigin(observacoes?: string | null): FinanceEntryOrigin {
-  if (!observacoes) return "manual"
-  if (observacoes.startsWith("freight_revenue:")) return "frete"
-  if (observacoes.startsWith("fuel_refill:")) return "combustivel"
-  if (observacoes.startsWith("toll_charge:")) return "pedagio"
-  if (observacoes.startsWith("commission:")) return "comissao"
-  if (observacoes.startsWith("fixed_expense:")) return "fixo"
-  if (observacoes.startsWith("freight_cost:")) return "custo_frete"
+export function resolveFinanceEntryOrigin(
+  entry: Pick<FinanceEntry, "source_key" | "observacoes">,
+): FinanceEntryOrigin {
+  // Lançamentos antigos guardavam a chave em `observacoes`.
+  const key = entry.source_key || entry.observacoes
+  if (!key) return "manual"
+  if (key.startsWith("freight_revenue:")) return "frete"
+  if (key.startsWith("fuel_refill:")) return "combustivel"
+  if (key.startsWith("toll_charge:")) return "pedagio"
+  if (key.startsWith("commission:")) return "comissao"
+  if (key.startsWith("fixed_expense:")) return "fixo"
+  if (key.startsWith("freight_cost:")) return "custo_frete"
   return "manual"
 }
 

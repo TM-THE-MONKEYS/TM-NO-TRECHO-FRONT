@@ -62,7 +62,7 @@ const STATUS_BADGE: Record<
 function exportEntriesToCSV(rows: FinanceEntry[], filename: string) {
   const headers = ["Data", "Descrição", "Categoria", "Origem", "Valor", "Status"]
   const csvRows = rows.map((e) => {
-    const origin = financeEntryOriginLabel(resolveFinanceEntryOrigin(e.observacoes))
+    const origin = financeEntryOriginLabel(resolveFinanceEntryOrigin(e))
     return [
       formatDateBR(e.data_vencimento || e.data_pagamento) ?? "",
       e.descricao ?? "",
@@ -167,7 +167,7 @@ export function FinanceEntriesTable({
         header: "Origem",
         enableSorting: false,
         cell: ({ row }) => {
-          const origin = resolveFinanceEntryOrigin(row.original.observacoes)
+          const origin = resolveFinanceEntryOrigin(row.original)
           return (
             <Badge variant="outline" className="text-[10px] font-normal">
               {financeEntryOriginLabel(origin)}
@@ -421,7 +421,7 @@ export function FinanceEntriesTable({
             const entry = row.original
             const effStatus = effectiveStatus(entry)
             const info = STATUS_BADGE[effStatus]
-            const origin = resolveFinanceEntryOrigin(entry.observacoes)
+            const origin = resolveFinanceEntryOrigin(entry)
             return (
               <Card key={entry.id} variant="glass" size="sm" className="space-y-2 px-4 py-3">
                 <div className="flex items-start justify-between gap-2">

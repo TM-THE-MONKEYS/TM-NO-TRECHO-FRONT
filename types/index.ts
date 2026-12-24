@@ -306,6 +306,8 @@ export interface FinanceEntry {
   status: FinanceEntryStatus
   data_vencimento?: string
   data_pagamento?: string
+  /** Chave do lançamento automático; vazia no manual. */
+  source_key?: string | null
   observacoes?: string | null
   freight_id?: string
   created_at: string
