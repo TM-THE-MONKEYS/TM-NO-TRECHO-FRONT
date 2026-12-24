@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation"
 import { formatDistanceToNow, parseISO } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import {
+  AlarmClock,
   AlertTriangle,
+  CalendarClock,
   CircleOff,
   CirclePause,
   Clock,
@@ -26,6 +28,7 @@ import {
   type MonitorState,
   type MonitorTruck,
 } from "@/lib/fleet/monitor-status"
+import { deadlineInfo } from "@/lib/fleet/monitor-dashboard"
 import { EXTERNAL_LINK_PROPS, googleMapsUrl, wazeUrl } from "@/lib/navigation/route-links"
 import { freightRoutePlaces } from "@/lib/navigation/route-embed"
 import { formatDateBR } from "@/lib/format/dates"
@@ -78,9 +81,27 @@ const stopCardActivation = {
 
 function TripDetails({ freight, driverName }: { freight: FreightOrder; driverName?: string }) {
   const stops = freight.stops?.length ?? 0
+  const deadline = deadlineInfo(freight, new Date())
   return (
     <div className="space-y-1 text-sm">
-      <p className="truncate font-medium">{driverName ?? "Motorista não informado"}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="min-w-0 truncate font-medium">{driverName ?? "Motorista não informado"}</p>
+        {deadline ? (
+          <span
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1 text-xs",
+              deadline.urgency === "normal" ? "text-muted-foreground" : "font-semibold text-foreground",
+            )}
+          >
+            {deadline.urgency === "late" ? (
+              <AlarmClock className="h-3.5 w-3.5 text-status-danger" aria-hidden />
+            ) : (
+              <CalendarClock className="h-3.5 w-3.5" aria-hidden />
+            )}
+            {deadline.label}
+          </span>
+        ) : null}
+      </div>
       <p className="flex items-center gap-1.5 text-muted-foreground">
         <Route className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <span className="truncate">

@@ -150,6 +150,20 @@ function noDriverItem(f: FreightOrder): PendingItem {
   }
 }
 
+/** Entrega atrasada (Início do operador e Monitoramento). */
+export function lateItem(f: FreightOrder): PendingItem {
+  return {
+    id: `late:${f.id}`,
+    kind: "late",
+    tone: "danger",
+    title: `${f.code} atrasado desde ${shortDayMonth(f.deadline_at)}`,
+    detail: formatFreightRouteShort(f),
+    href: `/dashboard/fretes/${f.id}`,
+    actionLabel: "Ver",
+    date: f.deadline_at ?? null,
+  }
+}
+
 /** `detail` padrão: código + motorista (admin, título com a placa). */
 function notStartedItem(f: FreightOrder, prefix: string, detail?: string): PendingItem {
   return {
@@ -207,16 +221,7 @@ export function opsPendingItems(input: {
     if (!isActiveFreight(f)) continue
     if (isMissingDriver(f)) items.push(noDriverItem(f))
     else if (isLate(f, now)) {
-      items.push({
-        id: `late:${f.id}`,
-        kind: "late",
-        tone: "danger",
-        title: `${f.code} atrasado desde ${shortDayMonth(f.deadline_at)}`,
-        detail: formatFreightRouteShort(f),
-        href: `/dashboard/fretes/${f.id}`,
-        actionLabel: "Ver",
-        date: f.deadline_at ?? null,
-      })
+      items.push(lateItem(f))
     } else if (isAssignedNotStarted(f)) items.push(notStartedItem(f, f.code, formatFreightRouteShort(f)))
   }
   for (const m of alerts) {
