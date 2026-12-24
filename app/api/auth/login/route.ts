@@ -9,7 +9,7 @@ import {
   normalizeDriverLoginCpf,
   normalizeStaffLoginEmail,
 } from "@/lib/auth/login-identifier"
-import { clientIpHeaders } from "@/lib/auth/client-ip"
+import { apiCallerHeaders } from "@/lib/auth/client-ip"
 import { isValidCpfLength } from "@/lib/format/cpf"
 import { normalizeAuthUser } from "@/lib/api/adapters/auth"
 import { shouldUseMocks } from "@/lib/api/config"
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
     result = await postBackendLogin("/auth/login", {
       email: normalizeStaffLoginEmail(identifier),
       password,
-    }, clientIpHeaders(request))
+    }, apiCallerHeaders(request))
     if (
       !result.ok &&
       (result.detail.toLowerCase().includes("driver/login") ||
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
     result = await postBackendLogin("/auth/driver/login", {
       cpf: normalizeDriverLoginCpf(identifier),
       password,
-    }, clientIpHeaders(request))
+    }, apiCallerHeaders(request))
   }
 
   if (!result.ok) {
