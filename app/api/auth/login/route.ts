@@ -9,6 +9,7 @@ import {
   normalizeDriverLoginCpf,
   normalizeStaffLoginEmail,
 } from "@/lib/auth/login-identifier"
+import { clientIpHeaders } from "@/lib/auth/client-ip"
 import { isValidCpfLength } from "@/lib/format/cpf"
 import { normalizeAuthUser } from "@/lib/api/adapters/auth"
 import { shouldUseMocks } from "@/lib/api/config"
@@ -22,6 +23,7 @@ type LoginResponse = {
 async function postBackendLogin(
   path: string,
   body: Record<string, string>,
+  ipHeaders: Record<string, string>,
 ): Promise<{ ok: true; data: LoginResponse } | { ok: false; status: number; detail: string }> {
   const base = backendApiBase()
   if (!base) {
@@ -32,7 +34,7 @@ async function postBackendLogin(
   try {
     res = await fetch(`${base}/api/v1${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: { "Content-Type": "application/json", Accept: "application/json", ...ipHeaders },
       body: JSON.stringify(body),
       cache: "no-store",
     })
@@ -89,7 +91,7 @@ export async function POST(request: Request) {
     result = await postBackendLogin("/auth/login", {
       email: normalizeStaffLoginEmail(identifier),
       password,
-    })
+    }, clientIpHeaders(request))
     if (
       !result.ok &&
       (result.detail.toLowerCase().includes("driver/login") ||
@@ -112,7 +114,7 @@ export async function POST(request: Request) {
     result = await postBackendLogin("/auth/driver/login", {
       cpf: normalizeDriverLoginCpf(identifier),
       password,
-    })
+    }, clientIpHeaders(request))
   }
 
   if (!result.ok) {
