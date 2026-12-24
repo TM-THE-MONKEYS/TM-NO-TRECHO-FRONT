@@ -1,3 +1,4 @@
+import { siteKeyHeaders } from "@/lib/auth/client-ip"
 import { shouldUseMocks } from "@/lib/api/config"
 
 const MOCK_ACCESS_TOKEN = /^mock-access-[a-zA-Z0-9_-]+$/
@@ -28,6 +29,7 @@ export async function isAccessTokenValid(accessToken: string): Promise<boolean> 
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${token}`,
+        ...siteKeyHeaders(),
       },
       cache: "no-store",
     })

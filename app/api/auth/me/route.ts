@@ -7,6 +7,7 @@ import {
   clearAuthCookies,
   setAuthCookies,
 } from "@/lib/auth/session-cookies"
+import { siteKeyHeaders } from "@/lib/auth/client-ip"
 import { refreshSession } from "@/lib/auth/refresh-session"
 import { normalizeAuthUser } from "@/lib/api/adapters/auth"
 import { shouldUseMocks } from "@/lib/api/config"
@@ -29,7 +30,11 @@ function expired(): NextResponse {
 async function fetchMe(base: string, access: string): Promise<Response | null> {
   try {
     return await fetch(`${base}/api/v1/auth/me`, {
-      headers: { Accept: "application/json", Authorization: `Bearer ${access}` },
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${access}`,
+        ...siteKeyHeaders(),
+      },
       cache: "no-store",
     })
   } catch {

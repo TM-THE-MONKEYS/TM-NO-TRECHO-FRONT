@@ -1,3 +1,4 @@
+import { siteKeyHeaders } from "@/lib/auth/client-ip"
 import { backendApiBase } from "@/lib/auth/session-cookies"
 
 export type RefreshResult =
@@ -17,7 +18,7 @@ async function requestRefresh(refresh: string): Promise<RefreshResult> {
   try {
     const res = await fetch(`${base}/api/v1/auth/refresh`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: { "Content-Type": "application/json", Accept: "application/json", ...siteKeyHeaders() },
       body: JSON.stringify({ refresh_token: refresh }),
       cache: "no-store",
     })
