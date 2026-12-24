@@ -7,6 +7,7 @@ import {
   clearAuthCookies,
   setAuthCookies,
 } from "@/lib/auth/session-cookies"
+import { clientIpHeaders } from "@/lib/auth/client-ip"
 import { refreshSession } from "@/lib/auth/refresh-session"
 
 export const runtime = "nodejs"
@@ -35,7 +36,7 @@ async function proxy(request: NextRequest, ctx: RouteCtx): Promise<NextResponse>
   const access = jar.get(ACCESS_COOKIE)?.value ?? null
   const refresh = jar.get(REFRESH_COOKIE)?.value ?? null
 
-  const headers = new Headers()
+  const headers = new Headers(clientIpHeaders(request))
   const accept = request.headers.get("Accept")
   const contentType = request.headers.get("Content-Type")
   if (accept) headers.set("Accept", accept)
