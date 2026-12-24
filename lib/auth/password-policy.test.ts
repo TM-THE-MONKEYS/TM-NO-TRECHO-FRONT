@@ -13,9 +13,19 @@ describe("senha provisória", () => {
   it("segue a política e não usa Math.random", () => {
     const weak = vi.spyOn(Math, "random")
     const all = Array.from({ length: 500 }, generateProvisionalPassword)
-    expect(all.every((p) => p.length === 10 && passwordSchema.safeParse(p).success)).toBe(true)
+    expect(all.every((p) => p.length === 11 && passwordSchema.safeParse(p).success)).toBe(true)
     expect(new Set(all).size).toBe(500)
     expect(weak).not.toHaveBeenCalled()
+  })
+})
+
+describe("política de senha", () => {
+  it("exige caractere especial, como a API", () => {
+    expect(passwordSchema.safeParse("Senha12345").success).toBe(false)
+    for (const c of "!@#$%^&*()_+-=[]{}|;':\",./<>?") {
+      expect(passwordSchema.safeParse(`Senha12345${c}`).success).toBe(true)
+    }
+    expect(passwordSchema.safeParse("Senha12345ç").success).toBe(false)
   })
 })
 

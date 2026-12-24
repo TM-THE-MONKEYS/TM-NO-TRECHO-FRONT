@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Building2, ChevronDown, KeyRound, LogOut, UserRound } from "lucide-react"
+import { Building2, ChevronDown, KeyRound, LogOut, UserRound, UsersRound } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { ToggleTheme } from "@/components/ui/toggle-theme"
 import { useAuth } from "@/components/providers/auth-provider"
-import { getDefaultHomeRoute } from "@/lib/rbac/permissions"
+import { getDefaultHomeRoute, isAdminRole, TEAM_ROUTE } from "@/lib/rbac/permissions"
 import { getUserRoleLabel } from "@/lib/navigation/user-role-labels"
 import { productBrand, siteConfig } from "@/lib/site-config"
 
@@ -113,6 +113,14 @@ export function AppHeader() {
                     Minha conta
                   </Link>
                 </DropdownMenuItem>
+                {isAdminRole(user.role) && !user.must_change_password && (
+                  <DropdownMenuItem asChild>
+                    <Link href={TEAM_ROUTE} className="cursor-pointer">
+                      <UsersRound />
+                      Equipe do escritório
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="cursor-pointer text-destructive focus:text-destructive"

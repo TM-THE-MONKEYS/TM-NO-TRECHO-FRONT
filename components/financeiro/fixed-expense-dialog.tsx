@@ -24,6 +24,7 @@ import {
   createFixedExpense,
   updateFixedExpense,
 } from "@/lib/api/services/fixed-expenses"
+import { parseMoneyInput } from "@/lib/format/money-input"
 import { cn } from "@/lib/utils"
 import type { FixedExpense } from "@/types"
 
@@ -33,8 +34,8 @@ const fxSchema = z
     categoria: z.string().min(1),
     valor: z.string().refine(
       (v) => {
-        const n = parseFloat(v.replace(",", "."))
-        return !isNaN(n) && n > 0
+        const n = parseMoneyInput(v)
+        return n !== null && n > 0
       },
       { message: "Informe um valor válido e positivo" },
     ),
@@ -61,7 +62,7 @@ function toFormValues(item: FixedExpense): FxFormValues {
   return {
     nome: item.nome,
     categoria: item.categoria,
-    valor: String(item.valor),
+    valor: item.valor.toFixed(2).replace(".", ","),
     frequencia: item.frequencia,
     dia_vencimento: item.dia_vencimento ? String(item.dia_vencimento) : "",
     duracao_limitada: Boolean(item.total_parcelas),
@@ -134,7 +135,8 @@ export function FixedExpenseDialog({
   }, [open, item, reset])
 
   async function onSubmit(values: FxFormValues) {
-    const valor = parseFloat(values.valor.replace(",", "."))
+    const valor = parseMoneyInput(values.valor)
+    if (valor === null) return
     const total_parcelas = values.duracao_limitada
       ? Number.parseInt(values.total_parcelas ?? "", 10)
       : null
@@ -240,9 +242,8 @@ export function FixedExpenseDialog({
           <Label htmlFor="fx-valor">Valor (R$) *</Label>
           <Input
             id="fx-valor"
-            type="number"
-            min={0}
-            step={0.01}
+            type="text"
+            inputMode="decimal"
             placeholder="0,00"
             {...register("valor")}
             className={cn(errors.valor && "border-destructive")}

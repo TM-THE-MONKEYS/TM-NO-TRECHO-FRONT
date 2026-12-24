@@ -90,6 +90,9 @@ export const HOME_NAV_ROUTE: NavRoute = {
 /** Monitoramento da frota: só administrador (D9). */
 export const MONITOR_ROUTE = "/dashboard"
 
+/** Usuários do escritório: só administrador, aberta pelo menu do usuário. */
+export const TEAM_ROUTE = "/dashboard/equipe"
+
 /** Módulos do painel, na ordem do menu. */
 export const DASHBOARD_MODULE_ROUTES: NavRoute[] = [
   { href: MONITOR_ROUTE, label: "Monitoramento", permission: PERMISSIONS.dashboard },
@@ -107,6 +110,7 @@ export const ROUTE_PERMISSIONS: Record<string, Permission> = {
       (route) => [route.href, route.permission],
     ),
   ),
+  [TEAM_ROUTE]: PERMISSIONS.tenantAdmin,
 }
 
 const ROUTE_PERMISSION_ENTRIES = Object.entries(ROUTE_PERMISSIONS).sort(

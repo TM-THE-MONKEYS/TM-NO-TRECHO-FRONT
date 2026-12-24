@@ -22,6 +22,7 @@ import {
 } from "@/lib/api/services/finance"
 import { FIXED_EXPENSE_CATEGORIES } from "@/lib/api/services/fixed-expenses"
 import { competenciaDefaultDate, formatCompetenciaLabel } from "@/lib/format/dates"
+import { parseMoneyInput } from "@/lib/format/money-input"
 import { cn } from "@/lib/utils"
 import type { FinanceEntry, FinanceEntryStatus, FinanceEntryType } from "@/types"
 
@@ -35,8 +36,8 @@ const entrySchema = z
     descricao: z.string().optional(),
     valor: z.string().refine(
       (v) => {
-        const n = parseFloat(v.replace(",", "."))
-        return !isNaN(n) && n > 0
+        const n = parseMoneyInput(v)
+        return n !== null && n > 0
       },
       { message: "Informe um valor válido e positivo" },
     ),
@@ -64,7 +65,7 @@ function toFormValues(
     categoriaSelect: inList ? entry.categoria : CATEGORY_OTHER,
     categoriaCustom: inList ? "" : entry.categoria,
     descricao: entry.descricao ?? "",
-    valor: String(entry.valor),
+    valor: entry.valor.toFixed(2).replace(".", ","),
     status: entry.status,
     data_vencimento: entry.data_vencimento ?? "",
   }
@@ -133,7 +134,8 @@ export function EntryDialog({
         ? (values.categoriaCustom ?? "").trim()
         : values.categoriaSelect
 
-    const valor = parseFloat(values.valor.replace(",", "."))
+    const valor = parseMoneyInput(values.valor)
+    if (valor === null) return
     const vencimento =
       values.data_vencimento || (!isEdit ? defaultVencimento : undefined)
 
@@ -274,9 +276,8 @@ export function EntryDialog({
           <Label htmlFor="fin-valor">Valor (R$) *</Label>
           <Input
             id="fin-valor"
-            type="number"
-            min={0}
-            step={0.01}
+            type="text"
+            inputMode="decimal"
             placeholder="0,00"
             {...register("valor")}
             className={cn(errors.valor && "border-destructive")}

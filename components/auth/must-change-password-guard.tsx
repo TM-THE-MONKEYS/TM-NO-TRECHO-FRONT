@@ -4,7 +4,7 @@ import { useEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/components/providers/auth-provider"
 
-/** Redireciona motoristas com senha provisória para troca obrigatória. */
+/** Redireciona quem entrou com senha provisória para troca obrigatória. */
 export function MustChangePasswordGuard({ children }: { children: React.ReactNode }) {
   const { user, isReady } = useAuth()
   const router = useRouter()
