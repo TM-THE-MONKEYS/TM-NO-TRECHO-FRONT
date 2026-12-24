@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import useSWR, { mutate as globalMutate } from "swr"
 import { toast } from "sonner"
-import { Plus, RefreshCcw, Wallet } from "lucide-react"
+import { ClipboardList, Plus, RefreshCcw, Wallet } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/shared/page-header"
 import { AppCanvas } from "@/components/layout/app-canvas"
@@ -30,6 +30,7 @@ import {
   launchFixedExpense,
   listFixedExpenses,
 } from "@/lib/api/services/fixed-expenses"
+import { competenciaParam } from "@/lib/finance/monthly-summary"
 import { competenciaDefaultDate } from "@/lib/format/dates"
 import { isAdminRole } from "@/lib/rbac/permissions"
 import { cn } from "@/lib/utils"
@@ -126,6 +127,8 @@ export function FinanceView() {
   if (activeDriverId) fechamentoParams.set("motorista", activeDriverId)
   const fechamentoHref = `/dashboard/financeiro/fechamento?${fechamentoParams}`
 
+  const resumoHref = `/dashboard/financeiro/resumo?competencia=${competenciaParam(competencia)}`
+
   return (
     <AppCanvas>
     <div className="space-y-6">
@@ -135,6 +138,12 @@ export function FinanceView() {
         actions={
           canAdmin ? (
             <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" asChild>
+                <Link href={resumoHref}>
+                  <ClipboardList className="h-4 w-4" />
+                  Resumo do mês
+                </Link>
+              </Button>
               <Button size="sm" variant="outline" asChild>
                 <Link href={fechamentoHref}>
                   <Wallet className="h-4 w-4" />
