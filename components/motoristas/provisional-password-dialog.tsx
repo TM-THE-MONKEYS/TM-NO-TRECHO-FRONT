@@ -1,11 +1,9 @@
 "use client"
 
 import { KeyRound } from "lucide-react"
-import { toast } from "sonner"
 import { AppDialog } from "@/components/shared/app-dialog"
-import { FormField } from "@/components/shared/form-field"
+import { CopyField } from "@/components/shared/copy-field"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 
 type Props = {
   open: boolean
@@ -15,38 +13,6 @@ type Props = {
   onClose: () => void
   /** create = nova conta; reset = senha redefinida pelo admin */
   mode?: "create" | "reset"
-}
-
-function CopyField({
-  id,
-  label,
-  value,
-  copied,
-}: {
-  id: string
-  label: string
-  value: string
-  copied: string
-}) {
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value)
-      toast.success(copied)
-    } catch {
-      toast.error("Não foi possível copiar")
-    }
-  }
-
-  return (
-    <FormField label={label} htmlFor={id}>
-      <div className="flex items-center gap-2">
-        <Input id={id} readOnly value={value} />
-        <Button type="button" variant="outline" onClick={() => void copy()}>
-          Copiar
-        </Button>
-      </div>
-    </FormField>
-  )
 }
 
 export function ProvisionalPasswordDialog({

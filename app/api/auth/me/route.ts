@@ -78,7 +78,7 @@ export async function GET() {
   if (rotated.kind === "invalid") return expired()
   if (rotated.kind === "unavailable") return unavailable()
 
-  // O user do refresh não traz must_change_password: consultar /me de novo.
+  // O user do refresh pode vir resumido: consultar /me de novo.
   const res = await fetchMe(base, rotated.access)
   const out = await meResponse(res)
   if (res?.status !== 401) setAuthCookies(out, rotated.access, rotated.refresh)

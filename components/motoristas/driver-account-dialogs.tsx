@@ -1,16 +1,15 @@
 "use client"
 
 import { useEffect } from "react"
-import { useForm, type UseFormRegisterReturn } from "react-hook-form"
+import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { KeyRound, RefreshCw, UserPlus } from "lucide-react"
+import { KeyRound, UserPlus } from "lucide-react"
 import { toast } from "sonner"
 import { z } from "zod"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { FormDialog } from "@/components/shared/form-dialog"
-import { FormField } from "@/components/shared/form-field"
+import { ProvisionalPasswordField } from "@/components/shared/provisional-password-field"
 import { generateProvisionalPassword, passwordSchema } from "@/lib/auth/password-policy"
 import { createAccountForDriver } from "@/lib/motoristas/create-driver-account"
 import { resetDriverPassword } from "@/lib/api/services/drivers"
@@ -28,49 +27,6 @@ const resetPasswordSchema = z.object({
 
 type CreateAccountForm = z.infer<typeof createAccountSchema>
 type ResetPasswordForm = z.infer<typeof resetPasswordSchema>
-
-function ProvisionalPasswordField({
-  id,
-  label,
-  error,
-  registration,
-  onGenerate,
-}: {
-  id: string
-  label: string
-  error?: string
-  registration: UseFormRegisterReturn
-  onGenerate: () => void
-}) {
-  return (
-    <FormField
-      label={label}
-      htmlFor={id}
-      error={error}
-      hint="Mínimo 8 caracteres, 1 maiúscula e 1 número."
-    >
-      <div className="flex gap-2">
-        <Input
-          id={id}
-          type="text"
-          className="font-mono"
-          autoComplete="new-password"
-          {...registration}
-        />
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="shrink-0"
-          aria-label="Gerar senha"
-          onClick={onGenerate}
-        >
-          <RefreshCw />
-        </Button>
-      </div>
-    </FormField>
-  )
-}
 
 type CreateAccountDialogProps = {
   open: boolean

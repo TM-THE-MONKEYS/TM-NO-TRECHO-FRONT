@@ -1,6 +1,6 @@
 import { permissionsForRole } from "@/lib/rbac/permissions"
 import { ApiError } from "@/lib/api/errors"
-import type { CreateUserInput } from "@/lib/api/services/users"
+import type { CreateUserInput, UpdateUserInput, UserListFilters } from "@/lib/api/services/users"
 import { DEMO_BRANCHES, DEMO_TENANT } from "@/lib/mocks/seed"
 import { generateId, mockStore } from "@/lib/mocks/store"
 import { canDriverRefuelFreight, isFreightOpenForFuel } from "@/lib/fuel/eligibility"
@@ -862,22 +862,57 @@ export async function mockRegisterTenant(input: {
   return mockLogin("admin@demo.tm", "demo1234")
 }
 
+/** Ativo/inativo só existe na lista de usuários; o AuthUser não carrega isso. */
+const inactiveUserIds = new Set<string>()
+
+function toMockUserRead(user: AuthUser): UserRead {
+  const now = new Date().toISOString()
+  return {
+    id: user.id,
+    nome: user.name,
+    email: user.email,
+    role: user.role,
+    is_active: !inactiveUserIds.has(user.id),
+    created_at: now,
+    updated_at: now,
+  }
+}
+
+function findMockUser(userId: string) {
+  const user = Object.values(mockStore.users).find((u) => u.id === userId)
+  if (!user) throw new ApiError(404, "Usuário não encontrado")
+  return user
+}
+
+export async function mockListOfficeUsers(
+  page = 1,
+  pageSize = 20,
+  filters?: UserListFilters,
+): Promise<Paginated<UserRead>> {
+  await delay(200)
+  const term = filters?.search?.trim().toLowerCase()
+  const items = Object.values(mockStore.users)
+    .filter((u) => u.role !== "motorista")
+    .map(toMockUserRead)
+    .filter((u) => !term || `${u.nome} ${u.email}`.toLowerCase().includes(term))
+    .filter((u) => filters?.isActive == null || u.is_active === filters.isActive)
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+  return paginate(items, page, pageSize)
+}
+
 export async function mockCreateUser(input: CreateUserInput): Promise<UserRead> {
   await delay(300)
   const email = input.email.trim().toLowerCase()
   if (mockStore.users[email]) {
-    throw new ApiError(409, "E-mail já cadastrado")
+    throw new ApiError(409, "Email já cadastrado")
   }
 
   const id = generateId("user")
-  const now = new Date().toISOString()
-  const nome = input.nome.trim()
-
   mockStore.users[email] = {
     id,
     email,
-    name: nome,
-    role: "motorista",
+    name: input.nome.trim().toLocaleUpperCase("pt-BR"),
+    role: input.role,
     tenant_id: DEMO_TENANT.id,
     branch_id: DEMO_BRANCHES[0]?.id ?? null,
     driver_id: input.driver_id ?? null,
@@ -885,34 +920,36 @@ export async function mockCreateUser(input: CreateUserInput): Promise<UserRead> 
     password: input.password,
     must_change_password: true,
   }
+  return toMockUserRead(mockStore.users[email])
+}
 
-  return {
-    id,
-    nome,
-    email,
-    role: "motorista",
-    is_active: input.is_active ?? true,
-    created_at: now,
-    updated_at: now,
+export async function mockUpdateUser(userId: string, input: UpdateUserInput): Promise<UserRead> {
+  await delay(200)
+  const user = findMockUser(userId)
+  const email = input.email?.trim().toLowerCase()
+  if (email && email !== user.email) {
+    if (mockStore.users[email]) throw new ApiError(409, "Email já cadastrado")
+    delete mockStore.users[user.email]
+    user.email = email
+    mockStore.users[email] = user
   }
+  // Como a API: nome gravado em maiúsculas.
+  if (input.nome !== undefined) user.name = input.nome.trim().toLocaleUpperCase("pt-BR")
+  if (input.role !== undefined) user.role = input.role
+  if (input.is_active === true) inactiveUserIds.delete(userId)
+  if (input.is_active === false) inactiveUserIds.add(userId)
+  return toMockUserRead(user)
 }
 
 export async function mockUpdateUserName(userId: string, nome: string): Promise<UserRead> {
+  return mockUpdateUser(userId, { nome })
+}
+
+export async function mockResetUserPassword(userId: string, password: string): Promise<void> {
   await delay(200)
-  const user = Object.values(mockStore.users).find((u) => u.id === userId)
-  if (!user) throw new ApiError(404, "Usuário não encontrado")
-  // Como a API: nome gravado em maiúsculas.
-  user.name = nome.trim().toLocaleUpperCase("pt-BR")
-  const now = new Date().toISOString()
-  return {
-    id: user.id,
-    nome: user.name,
-    email: user.email,
-    role: user.role as UserRead["role"],
-    is_active: true,
-    created_at: now,
-    updated_at: now,
-  }
+  const user = findMockUser(userId)
+  user.password = password
+  user.must_change_password = true
 }
 
 export async function mockDeleteUser(userId: string): Promise<void> {

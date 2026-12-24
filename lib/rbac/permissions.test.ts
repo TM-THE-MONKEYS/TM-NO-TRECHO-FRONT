@@ -6,6 +6,7 @@ import {
   HOME_NAV_ROUTE,
   MONITOR_ROUTE,
   permissionsForRole,
+  TEAM_ROUTE,
 } from "./permissions"
 import type { UserRole } from "@/types"
 
@@ -40,6 +41,15 @@ describe("Monitoramento só para admin", () => {
   it("subrotas continuam pela permissão do módulo", () => {
     expect(canAccessRoute("/dashboard/fretes/abc", "operacional", permissionsForRole("operacional"))).toBe(true)
     expect(canAccessRoute("/dashboard/financeiro", "operacional", permissionsForRole("operacional"))).toBe(false)
+  })
+})
+
+describe("Equipe do escritório só para admin", () => {
+  it("admin abre; os demais não", () => {
+    expect(canAccessRoute(TEAM_ROUTE, "admin")).toBe(true)
+    for (const role of NON_ADMIN) {
+      expect(canAccessRoute(TEAM_ROUTE, role, permissionsForRole(role))).toBe(false)
+    }
   })
 })
 
