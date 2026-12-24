@@ -5,6 +5,7 @@ import {
   backendApiBase,
   clearAuthCookies,
 } from "@/lib/auth/session-cookies"
+import { siteKeyHeaders } from "@/lib/auth/client-ip"
 
 export async function POST() {
   const jar = await cookies()
@@ -15,7 +16,7 @@ export async function POST() {
     try {
       await fetch(`${base}/api/v1/auth/logout`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json", ...siteKeyHeaders() },
         body: JSON.stringify({ refresh_token: refresh }),
         cache: "no-store",
       })
