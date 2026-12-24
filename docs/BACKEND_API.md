@@ -1,6 +1,6 @@
 # No Trecho — Contrato de API v1 (legado)
 
-> **Fonte de verdade atual:** [`docs/API-FRONTEND.md`](./API-FRONTEND.md) — espelhado de `TM-TRANSPORTADORA-BACK/backend/docs/API-FRONTEND.md`.
+> **Fonte de verdade atual:** [`docs/API-FRONTEND.md`](./API-FRONTEND.md) — espelhado de `TM-NO-TRECHO-BACK/backend/docs/API-FRONTEND.md`.
 
 Documento histórico de planejamento. Preferir `API-FRONTEND.md` para integração.
 
@@ -394,7 +394,7 @@ S3_SECRET_KEY=...
 
 ## Alinhamento com o front
 
-O front em `TM-TRANSPORTADORA-FRONT` consome estes endpoints via `lib/api/services/*`.  
+O front em `TM-NO-TRECHO-FRONT` consome estes endpoints via `lib/api/services/*`.  
 Com `NEXT_PUBLIC_API_URL` vazio e `NEXT_PUBLIC_USE_MOCKS=true`, usa `lib/mocks/handlers.ts`.
 
 Última atualização: MVP v1 — Dashboard, Frota, Motoristas, Fretes.

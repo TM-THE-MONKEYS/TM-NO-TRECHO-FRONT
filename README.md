@@ -30,7 +30,7 @@ Com `NEXT_PUBLIC_USE_MOCKS=true` e `npm run dev` (só em desenvolvimento: build 
 
 ### Backend local (recomendado)
 
-1. Suba `TM-TRANSPORTADORA-BACK` em `http://127.0.0.1:8000`
+1. Suba `TM-NO-TRECHO-BACK` em `http://127.0.0.1:8000`
 2. Configure `.env.local`:
 
 ```env
@@ -44,10 +44,10 @@ NEXT_PUBLIC_USE_MOCKS=false
 
 | Variável | Descrição |
 |----------|-----------|
-| `NEXT_PUBLIC_API_URL` | URL do FastAPI (repo `TM-TRANSPORTADORA-API`) |
+| `NEXT_PUBLIC_API_URL` | URL do FastAPI (repo `TM-NO-TRECHO-BACK`) |
 | `NEXT_PUBLIC_APP_URL` | URL pública do front |
 | `NEXT_PUBLIC_USE_MOCKS` | `true` = dados mock (só em dev; em produção o build recusa `true` e o app ignora a flag) |
-| `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` | Opcional. Chave do Google Maps Embed API (mini mapa da rota nos cards e no detalhe do frete). Pública, já criada e restrita só à "Maps Embed API" e aos referrers `https://tm-transportadora.vercel.app/*`, `https://tm-transportadora-staging.vercel.app/*` e `http://localhost:3000/*`. Previews `*-git-*` da Vercel não mostram o mapa (placeholder ou erro do Google): é esperado. **Nunca** liberar `*.vercel.app` na chave. Vazia = placeholder "Origem → Destino", sem chamar o Google. A CSP libera só `frame-src https://www.google.com/maps/embed/`. |
+| `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` | Opcional. Chave do Google Maps Embed API (mini mapa da rota nos cards e no detalhe do frete). Pública, já criada e restrita só à "Maps Embed API" e aos referrers `https://no-trecho.vercel.app/*`, `https://tm-transportadora.vercel.app/*` (endereço antigo, ainda ativo), `https://tm-transportadora-staging.vercel.app/*` (staging, fora de uso) e `http://localhost:3000/*`. Previews `*-git-*` da Vercel não mostram o mapa (placeholder ou erro do Google): é esperado. **Nunca** liberar `*.vercel.app` na chave. Vazia = placeholder "Origem → Destino", sem chamar o Google. A CSP libera só `frame-src https://www.google.com/maps/embed/`. |
 
 ## Módulos MVP
 
@@ -58,7 +58,7 @@ NEXT_PUBLIC_USE_MOCKS=false
 
 ## Documentação
 
-- **[Referência API (backend)](docs/API-FRONTEND.md)** — contrato oficial espelhado de `TM-TRANSPORTADORA-BACK`
+- **[Referência API (backend)](docs/API-FRONTEND.md)** — contrato oficial espelhado de `TM-NO-TRECHO-BACK`
 - **[Fluxo da aplicação](docs/FLUXO-APLICACAO.md)** — jornada do usuário, auth, fretes, RBAC
 - [Contrato legado / planejamento](docs/BACKEND_API.md)
 - [Diretrizes UX](docs/UX_GUIDELINES.md)
@@ -73,7 +73,7 @@ NEXT_PUBLIC_USE_MOCKS=false
 
 ## Backend
 
-API FastAPI: **TM-THE-MONKEYS/TM-TRANSPORTADORA-BACK**  
+API FastAPI: **TM-THE-MONKEYS/TM-NO-TRECHO-BACK**  
 Implemente/consulte rotas em [`docs/API-FRONTEND.md`](docs/API-FRONTEND.md).
 
 ## Estrutura

@@ -4,7 +4,7 @@ Documento de referência para onboarding técnico e operacional do frontend SaaS
 
 ## Visão geral
 
-A aplicação é um **painel web multi-tenant** para transportadoras gerirem frota, motoristas e fretes. O frontend (este repositório) comunica-se com uma API FastAPI separada (`TM-TRANSPORTADORA-API`) ou opera em **modo demonstração** com dados mock locais.
+A aplicação é um **painel web multi-tenant** para transportadoras gerirem frota, motoristas e fretes. O frontend (este repositório) comunica-se com uma API FastAPI separada (`TM-NO-TRECHO-BACK`) ou opera em **modo demonstração** com dados mock locais.
 
 ```mermaid
 flowchart LR

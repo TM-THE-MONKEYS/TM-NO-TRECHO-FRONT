@@ -2,19 +2,19 @@
 tags: [desenvolvimento, documentacao, transportadora, saas, frontend]
 data_criacao: 2026-05-20
 data_atualizacao: 2026-10-30
-projeto: TM-TRANSPORTADORA
+projeto: NO-TRECHO
 ---
 
-# TM Transportadora — SaaS Frontend
+# No Trecho — SaaS Frontend
 
 ## Objetivo
 
-Frontend multi-tenant para gestão de transportadoras (frota, fretes, motoristas, dashboard). Cliente: **TSV Transportes**.
+Frontend multi-tenant para gestão de transportadoras (frota, fretes, motoristas, dashboard). Cliente: **Teixeira Transportes**.
 
 ## Repositórios
 
-- Front: `TM-THE-MONKEYS/TM-TRANSPORTADORA-front` — branch diária `devl`
-- Back: `TM-THE-MONKEYS/TM-TRANSPORTADORA-BACK` — branch diária `devl`
+- Front: `TM-THE-MONKEYS/TM-NO-TRECHO-FRONT` — branch diária `devl`
+- Back: `TM-THE-MONKEYS/TM-NO-TRECHO-BACK` — branch diária `devl`
 - Prod: merge `devl → main` (GitHub); Vercel + Railway
 
 ## Conta de acesso do motorista (2026-10-30)
