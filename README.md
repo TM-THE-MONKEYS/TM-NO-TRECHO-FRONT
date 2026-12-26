@@ -47,6 +47,7 @@ NEXT_PUBLIC_USE_MOCKS=false
 | `NEXT_PUBLIC_API_URL` | URL do FastAPI (repo `TM-NO-TRECHO-BACK`) |
 | `NEXT_PUBLIC_APP_URL` | URL pública do front |
 | `NEXT_PUBLIC_USE_MOCKS` | `true` = dados mock (só em dev; em produção o build recusa `true` e o app ignora a flag) |
+| `LEGAL_NAME`, `LEGAL_DOCUMENT`, `LEGAL_ADDRESS` | Quem assina os Termos de uso (nome, "CPF ..." ou "CNPJ ...", endereço). Lidas no build: mudou, publique de novo. Não coloque os valores no código (repositório público). |
 | `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` | Opcional. Chave do Google Maps Embed API (mini mapa da rota nos cards e no detalhe do frete). Pública, já criada e restrita só à "Maps Embed API" e aos referrers `https://no-trecho.vercel.app/*`, `https://tm-transportadora.vercel.app/*` (endereço antigo, ainda ativo), `https://tm-transportadora-staging.vercel.app/*` (staging, fora de uso) e `http://localhost:3000/*`. Previews `*-git-*` da Vercel não mostram o mapa (placeholder ou erro do Google): é esperado. **Nunca** liberar `*.vercel.app` na chave. Vazia = placeholder "Origem → Destino", sem chamar o Google. A CSP libera só `frame-src https://www.google.com/maps/embed/`. |
 
 ## Módulos MVP
