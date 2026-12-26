@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { Suspense } from "react"
 import { Fuel, MapPin, Truck, Wallet } from "lucide-react"
 import { ForceLightTheme } from "@/components/auth/force-light-theme"
@@ -112,6 +113,14 @@ export default function HomePage() {
 
         <footer className="flex flex-col items-center gap-1 text-center text-xs text-muted-foreground sm:flex-row sm:justify-between lg:flex-col lg:justify-center">
           <span className="font-medium text-foreground/80">{siteConfig.signature}</span>
+          <span className="flex gap-3">
+            <Link href="/termos" className="underline-offset-2 hover:text-foreground hover:underline">
+              Termos
+            </Link>
+            <Link href="/privacidade" className="underline-offset-2 hover:text-foreground hover:underline">
+              Privacidade
+            </Link>
+          </span>
           <span>
             © {year}{" "}
             <a
