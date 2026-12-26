@@ -15,7 +15,7 @@ export const siteConfig = {
   companyWebsite: "https://www.themonkeys.com.br/",
   locale: "pt-BR",
   currency: "BRL",
-  supportEmail: "suporte@themonkeys.com.br",
+  supportEmail: "contato.themonkeysco@gmail.com",
   demoTenantSlug: "demo-transportadora",
   branding: {
     /**
