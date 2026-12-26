@@ -31,7 +31,7 @@ export const legalInfo: LegalInfo = {
   document: process.env.LEGAL_DOCUMENT ?? null,
   address: process.env.LEGAL_ADDRESS ?? null,
   /** Cidade/UF. Precisa ter relação com uma das partes ou com o negócio (Lei 14.879/2024). */
-  forum: null,
+  forum: "Montenegro/RS",
   /** Completa "O suporte é por WhatsApp e e-mail, ..." */
   supportHours: "todos os dias, das 7h à meia-noite",
   backupPlace: "Backblaze B2",
