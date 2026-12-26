@@ -30,9 +30,9 @@ export const legalInfo: LegalInfo = {
   forum: null,
   /** Completa "de segunda a sexta, das ...". Ex.: "9h às 18h" */
   supportHours: "7h à meia-noite",
-  backupPlace: null,
-  backupCountry: null,
-  /** Completa "em até ...". Ex.: "30 dias" */
+  backupPlace: "Backblaze B2",
+  backupCountry: "Estados Unidos",
+  /** Prazo total até a última cópia ser apagada. Completa "em até ...". Ex.: "30 dias" */
   backupRetention: null,
   /** Base do art. 33 da LGPD para dados fora do Brasil. Definir com advogado. */
   transferMechanism: null,

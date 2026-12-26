@@ -216,8 +216,8 @@ export default function PrivacidadePage() {
       <h2>5. Envio de dados para outros países</h2>
       <p>
         Alguns fornecedores tratam dados fora do Brasil, principalmente nos Estados Unidos. O envio
-        serve para hospedar o sistema, processar pedidos, mandar e-mails e mostrar mapas. Ele dura
-        enquanto o serviço for usado e pelos prazos da seção 6.
+        serve para hospedar o sistema, processar pedidos, guardar cópias de segurança, mandar
+        e-mails e mostrar mapas. Ele dura enquanto o serviço for usado e pelos prazos da seção 6.
       </p>
       <p>
         Essas transferências se apoiam em {legalText("transferMechanism")}. A The Monkeys responde
