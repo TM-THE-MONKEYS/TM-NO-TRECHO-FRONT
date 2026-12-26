@@ -21,15 +21,19 @@ export type LegalField =
 export const legalInfo: LegalInfo = {
   /** Ex.: "10 de janeiro de 2027" */
   publishedAt: null,
-  /** Razão social ou nome completo de quem assina o contrato */
-  name: null,
+  /**
+   * Quem assina o contrato. Vem da Vercel, nunca do código: o repositório é público e
+   * hoje os dados são de pessoa física. Com o CNPJ, basta trocar lá e publicar de novo.
+   */
+  /** Razão social ou nome completo */
+  name: process.env.LEGAL_NAME ?? null,
   /** Ex.: "CNPJ 00.000.000/0001-00" ou "CPF 000.000.000-00" */
-  document: null,
-  address: null,
+  document: process.env.LEGAL_DOCUMENT ?? null,
+  address: process.env.LEGAL_ADDRESS ?? null,
   /** Cidade/UF. Precisa ter relação com uma das partes ou com o negócio (Lei 14.879/2024). */
   forum: null,
-  /** Completa "de segunda a sexta, das ...". Ex.: "9h às 18h" */
-  supportHours: "7h à meia-noite",
+  /** Completa "O suporte é por WhatsApp e e-mail, ..." */
+  supportHours: "todos os dias, das 7h à meia-noite",
   backupPlace: "Backblaze B2",
   backupCountry: "Estados Unidos",
   /** Prazo total até a última cópia ser apagada. Completa "em até ...". Ex.: "30 dias" */

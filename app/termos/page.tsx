@@ -180,10 +180,7 @@ export default function TermosPage() {
         pelo prazo correspondente.
       </p>
       <h2>12. Suporte, manutenção e disponibilidade</h2>
-      <p>
-        12.1. O suporte é por WhatsApp e e-mail, de segunda a sexta, das {legalText("supportHours")}
-        , exceto feriados.
-      </p>
+      <p>12.1. O suporte é por WhatsApp e e-mail, {legalText("supportHours")}.</p>
       <p>
         12.2. Trabalhamos para manter o No Trecho disponível todos os dias e fazemos cópias de
         segurança. Mesmo assim, o serviço depende de internet e de fornecedores, e pode ter
