@@ -1,8 +1,10 @@
 import { mutate } from "swr"
 import { invalidateFinanceCaches } from "@/lib/api/services/finance"
+import { FREIGHT_TOTAL_HEADS, keyHasHead } from "@/lib/swr/key-head"
+
+const isFuelOrFreightTotal = keyHasHead(...FREIGHT_TOTAL_HEADS, "fuel-refills-all")
 
 export function revalidateFuelCaches(freightId?: string): void {
-  void mutate("fuel-refills-all")
   void mutate("reports-fuel-refills")
   invalidateFinanceCaches()
 
@@ -13,12 +15,8 @@ export function revalidateFuelCaches(freightId?: string): void {
   }
 
   void mutate((key) => {
-    if (
-      key === "fuel-refills-all" ||
-      key === "reports-fuel-refills" ||
-      key === "op-trucks" ||
-      key === "freights-list"
-    ) {
+    if (isFuelOrFreightTotal(key)) return true
+    if (key === "reports-fuel-refills" || key === "op-trucks") {
       return true
     }
     if (!Array.isArray(key)) return false

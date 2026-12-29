@@ -21,13 +21,16 @@ const EMPTY_DRIVERS: Driver[] = []
 /** Limite do back por página (trucks, drivers, freights). */
 const PAGE_SIZE = 100
 
+/** Teto de fretes ativos lidos: 300. */
+const MAX_FREIGHT_PAGES = 3
+
 export const MONITOR_SWR: SWRConfiguration = {
   refreshInterval: 60_000,
   revalidateOnFocus: true,
   keepPreviousData: true,
 }
 
-/** Fretes que podem estar ligados a um caminhão agora (um status por chamada no back). */
+/** Fretes que podem estar ligados a um caminhão agora (todos na mesma chamada). */
 const ACTIVE_FREIGHT_STATUSES: FreightStatus[] = ["em_coleta", "em_transporte", "confirmado"]
 
 /**
@@ -42,13 +45,20 @@ export const MONITOR_KEYS = {
 } as const
 
 export async function listActiveFreights(): Promise<{ items: FreightOrder[]; truncated: boolean }> {
-  const pages = await Promise.all(
-    ACTIVE_FREIGHT_STATUSES.map((status) => listFreights(1, PAGE_SIZE, { status })),
+  const load = (page: number) =>
+    listFreights(page, PAGE_SIZE, { status: ACTIVE_FREIGHT_STATUSES })
+  const first = await load(1)
+  const total = first.total ?? first.items.length
+  // Quase sempre cabe em uma página; frota grande busca as seguintes juntas.
+  const lastPage = Math.min(Math.ceil(total / PAGE_SIZE), MAX_FREIGHT_PAGES)
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, lastPage - 1) }, (_, i) => load(i + 2)),
   )
-  return {
-    items: pages.flatMap((p) => p.items),
-    truncated: pages.some((p) => (p.total ?? 0) > p.items.length),
-  }
+  // Um frete novo entre as páginas empurra os outros: o mesmo pode vir duas vezes.
+  const items = [
+    ...new Map([first, ...rest].flatMap((p) => p.items).map((f) => [f.id, f])).values(),
+  ]
+  return { items, truncated: total > lastPage * PAGE_SIZE }
 }
 
 export const fetchMaintenanceAlerts = () => getMaintenanceAlerts(ATTENTION_WINDOW_DAYS)
