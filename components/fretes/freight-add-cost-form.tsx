@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { mutate } from "swr"
+import { FREIGHT_TOTAL_HEADS, keyHasHead } from "@/lib/swr/key-head"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -50,7 +51,7 @@ export function FreightAddCostForm({ freightId, onAdded, compact }: FreightAddCo
       void mutate(["freight-expenses", freightId])
       void mutate(["freight-breakdown-costs", freightId])
       void mutate(["freight-breakdown-finance", freightId])
-      void mutate(["freight-breakdown", freightId])
+      void mutate(keyHasHead(...FREIGHT_TOTAL_HEADS))
       void mutate(
         (key) => Array.isArray(key) && key[0] === "cash-flow",
         undefined,

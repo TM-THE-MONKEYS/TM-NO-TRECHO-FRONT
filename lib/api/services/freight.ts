@@ -28,13 +28,15 @@ import type {
   FreightStatus,
   FreightSummary,
   Paginated,
+  TrackingUpdate,
 } from "@/types"
 
 export interface FreightListFilters {
   driverId?: string
   truckId?: string
   clientId?: string
-  status?: FreightStatus
+  /** Um status ou vários (o back aceita o parâmetro repetido). */
+  status?: FreightStatus | FreightStatus[]
   search?: string
   competencia?: { mes: number; ano: number }
 }
@@ -49,7 +51,7 @@ export async function listFreights(
   if (filters?.driverId) qs.set("driver_id", filters.driverId)
   if (filters?.truckId) qs.set("truck_id", filters.truckId)
   if (filters?.clientId) qs.set("client_id", filters.clientId)
-  if (filters?.status) qs.set("status", filters.status)
+  for (const status of [filters?.status ?? []].flat()) qs.append("status", status)
   if (filters?.search?.trim()) qs.set("search", filters.search.trim())
   if (filters?.competencia) {
     qs.set("competencia_mes", String(filters.competencia.mes))
@@ -63,7 +65,7 @@ export async function listFreights(
 }
 
 export async function getFreightsSummary(
-  filters?: FreightListFilters & { status?: FreightStatus },
+  filters?: Omit<FreightListFilters, "status"> & { status?: FreightStatus },
 ): Promise<FreightSummary> {
   if (shouldUseMocks()) {
     // Mock: calcula localmente a partir dos fretes já carregados
@@ -229,19 +231,32 @@ export async function deleteFreight(id: string): Promise<void> {
   revalidateFleetAndFreightCaches()
 }
 
-/** Timeline operacional (sem ocorrências — estas ficam na aba dedicada). */
-export async function getFreightEvents(freightId: string): Promise<FreightEvent[]> {
-  if (shouldUseMocks()) return mock.mockListFreightEvents(freightId)
-  const timeline = await getTrackingTimeline(freightId)
-  const updates = trackingUpdatesWithoutOccurrences(timeline.updates ?? [])
-  return updates.map(mapTrackingUpdateToFreightEvent)
+export type FreightHistory = {
+  /** Timeline operacional (sem ocorrências — estas ficam na aba dedicada). */
+  events: FreightEvent[]
+  /** Ocorrências persistidas em tracking (tag [[ocorrencia:tipo]]). */
+  occurrences: FreightOccurrence[]
+  /** Atualizações de rastreio, sem ocorrências. */
+  updates: TrackingUpdate[]
 }
 
-/** Ocorrências persistidas em tracking (tag [[ocorrencia:tipo]]). */
-export async function getFreightOccurrences(freightId: string): Promise<FreightOccurrence[]> {
-  if (shouldUseMocks()) return mock.mockFreightOccurrences(freightId)
+/** Histórico do frete: as três abas do detalhe saem de uma única busca. */
+export async function getFreightHistory(freightId: string): Promise<FreightHistory> {
   const timeline = await getTrackingTimeline(freightId)
-  return trackingUpdatesToOccurrences(timeline.updates ?? [])
+  const all = timeline.updates ?? []
+  const updates = trackingUpdatesWithoutOccurrences(all)
+  if (shouldUseMocks()) {
+    const [events, occurrences] = await Promise.all([
+      mock.mockListFreightEvents(freightId),
+      mock.mockFreightOccurrences(freightId),
+    ])
+    return { events, occurrences, updates }
+  }
+  return {
+    events: updates.map(mapTrackingUpdateToFreightEvent),
+    occurrences: trackingUpdatesToOccurrences(all),
+    updates,
+  }
 }
 
 export async function addOccurrence(

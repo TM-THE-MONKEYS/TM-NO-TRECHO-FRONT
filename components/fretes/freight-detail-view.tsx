@@ -1,6 +1,7 @@
 "use client"
 
 import useSWR, { mutate } from "swr"
+import { FREIGHT_TOTAL_HEADS, keyHasHead } from "@/lib/swr/key-head"
 import { toast } from "sonner"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -39,13 +40,10 @@ import {
   addOccurrence,
   deleteFreight,
   getFreight,
-  getFreightEvents,
-  getFreightOccurrences,
+  getFreightHistory,
   updateFreight,
   updateFreightStatus,
 } from "@/lib/api/services/freight"
-import { getTrackingTimeline } from "@/lib/api/services/tracking"
-import { trackingUpdatesWithoutOccurrences } from "@/lib/freight/occurrences"
 import { formatBRL } from "@/lib/format/currency"
 import { formatDateTimeBR } from "@/lib/format/dates"
 import { formatKm, formatMoneyInput, parseMoneyInput } from "@/lib/format/numbers"
@@ -96,16 +94,12 @@ export function FreightDetailView({ id }: { id: string }) {
   const linkedDriverId = user ? resolveDriverIdForUser(user, drivers) : null
   const { data: freight, error: freightError, isLoading: freightLoading, mutate: mutateFreight } =
     useSWR(["freight", id], () => getFreight(id))
-  const { data: events, mutate: mutateEvents } = useSWR(["freight-events", id], () =>
-    getFreightEvents(id),
+  const { data: history, mutate: mutateHistory } = useSWR(["freight-history", id], () =>
+    getFreightHistory(id),
   )
-  const { data: occurrences, mutate: mutateOcc } = useSWR(["freight-occ", id], () =>
-    getFreightOccurrences(id),
-  )
-  const { data: trackingTimeline } = useSWR(["tracking-timeline", id], () =>
-    getTrackingTimeline(id),
-  )
-  const trackingUpdates = trackingUpdatesWithoutOccurrences(trackingTimeline?.updates ?? [])
+  const events = history?.events
+  const occurrences = history?.occurrences
+  const trackingUpdates = history?.updates ?? []
   const [occType, setOccType] = useState("atraso")
   const [occDesc, setOccDesc] = useState("")
   const [occCostEnabled, setOccCostEnabled] = useState(false)
@@ -216,15 +210,13 @@ export function FreightDetailView({ id }: { id: string }) {
         void mutate(["freight-expenses", id])
         void mutate(["freight-breakdown-costs", id])
         void mutate(["freight-breakdown-finance", id])
-        void mutate(["freight-breakdown", id])
+        void mutate(keyHasHead(...FREIGHT_TOTAL_HEADS))
       }
 
       setOccDesc("")
       setOccCostValorDisplay("")
       setOccCostEnabled(false)
-      await mutateOcc()
-      await mutate(["tracking-timeline", id])
-      mutateEvents()
+      await mutateHistory()
       toast.success(
         occCostEnabled && costValor
           ? `Ocorrência registrada com custo de ${formatBRL(costValor)}`
@@ -250,7 +242,7 @@ export function FreightDetailView({ id }: { id: string }) {
         },
       )
       toast.success(`Status alterado para ${FREIGHT_STATUS_LABELS[nextStatus]}`)
-      mutateEvents()
+      void mutateHistory()
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao alterar status")
     } finally {
