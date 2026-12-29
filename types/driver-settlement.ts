@@ -1,4 +1,4 @@
-import type { FinanceEntryStatus } from "@/types"
+import type { DriverStatus, FinanceEntryStatus } from "@/types"
 
 export type AdvanceStatus = "aberto" | "descontado" | "cancelado"
 export type SettlementStatus = "fechado" | "desfeito"
@@ -57,6 +57,8 @@ export interface SettlementTotals {
 export interface SettlementOverviewRow {
   driver_id: string
   driver_nome: string
+  /** Ausente em back antigo. Inativo só vem com valor no mês ou em aberto. */
+  driver_status?: DriverStatus
   commission_pct: number | null
   qtd_comissoes_a_pagar: number
   totals: SettlementTotals

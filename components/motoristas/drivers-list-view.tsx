@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import useSWR, { mutate } from "swr"
+import useSWR from "swr"
 import { BadgePercent, Calendar, IdCard, Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -21,6 +21,7 @@ import { ListPagination } from "@/components/shared/list-pagination"
 import { StatusFilterChips } from "@/components/shared/status-filter-chips"
 import { ClickableListCard } from "@/components/shared/clickable-list-card"
 import { listDrivers } from "@/lib/api/services/drivers"
+import { invalidateDriverCaches } from "@/lib/motoristas/cache"
 import { deleteDriverWithAccount } from "@/lib/motoristas/delete-driver-account"
 import {
   DRIVER_STATUS_LABELS,
@@ -162,6 +163,8 @@ export function DriversListView() {
       listDrivers(page, pageSize, {
         search: values.search.trim() || undefined,
         status: values.status === "all" ? undefined : values.status,
+        // Inativos só no filtro próprio.
+        hideInactive: values.status === "all",
         truckId: values.truckId,
       }),
   )
@@ -173,7 +176,7 @@ export function DriversListView() {
     try {
       await deleteDriverWithAccount(deleteId)
       toast.success("Motorista excluído")
-      await mutate((key) => Array.isArray(key) && key[0] === "drivers")
+      invalidateDriverCaches()
       setDeleteId(null)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir")
@@ -215,7 +218,7 @@ export function DriversListView() {
               onChange={(status) => set({ status })}
               chips={STATUS_ORDER.map((s) => ({
                 value: s,
-                label: s === "all" ? "Todos" : DRIVER_STATUS_LABELS[s],
+                label: s === "all" ? "Atuais" : DRIVER_STATUS_LABELS[s],
                 dotClassName: s !== "all" ? statusDotClass(DRIVER_STATUS_TONE[s]) : undefined,
               }))}
             />
@@ -240,7 +243,7 @@ export function DriversListView() {
           title={hasActive ? "Nenhum resultado" : "Sem motoristas"}
           description={
             hasActive
-              ? "Nenhum motorista encontrado com os filtros aplicados."
+              ? "Nenhum motorista encontrado com os filtros aplicados. Os inativos ficam no filtro Inativo."
               : "Cadastre o primeiro motorista para começar."
           }
           actionLabel={

@@ -63,6 +63,7 @@ export function mockOverview(c: Competencia): SettlementOverview {
     return {
       driver_id: d.id,
       driver_nome: d.name,
+      driver_status: d.status,
       commission_pct: d.commission_pct ?? null,
       qtd_comissoes_a_pagar: commissions.filter(unpaid).length,
       totals: totals(commissions, openOf(d.id)),
@@ -75,7 +76,15 @@ export function mockOverview(c: Competencia): SettlementOverview {
             s.competencia_ano === c.ano,
         ) ?? null,
     }
-  })
+  }).filter(
+    // Mesma regra do back: inativo só aparece com algo no mês ou em aberto.
+    (r) =>
+      r.driver_status !== "inativo" ||
+      r.ultimo_fechamento ||
+      r.totals.comissoes_a_pagar ||
+      r.totals.comissoes_pagas ||
+      r.totals.adiantamentos_abertos,
+  )
   const sum = (k: keyof SettlementTotals) => round(rows.reduce((s, r) => s + r.totals[k], 0))
   return {
     competencia_mes: c.mes,

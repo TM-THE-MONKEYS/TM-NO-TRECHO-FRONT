@@ -24,6 +24,7 @@ import { DataTable } from "@/components/dados/data-table"
 import { EntityEditDialog, type EditField } from "@/components/dados/entity-edit-dialog"
 import { deleteClient, listClients, updateClient } from "@/lib/api/services/clients"
 import { listDrivers, updateDriver } from "@/lib/api/services/drivers"
+import { invalidateDriverCaches } from "@/lib/motoristas/cache"
 import { deleteDriverWithAccount } from "@/lib/motoristas/delete-driver-account"
 import {
   createFinanceEntry,
@@ -460,7 +461,10 @@ export function DadosView() {
   const refreshEntity = useCallback(
     async (entity: EntityTabId) => {
       if (entity === "fretes") await refreshFreights()
-      else if (entity === "motoristas") await refreshDrivers()
+      else if (entity === "motoristas") {
+        await refreshDrivers()
+        invalidateDriverCaches()
+      }
       else if (entity === "frota") await refreshTrucks()
       else if (entity === "clientes") await refreshClients()
       else if (entity === "financeiro") {

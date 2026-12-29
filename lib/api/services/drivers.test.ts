@@ -25,9 +25,9 @@ beforeEach(() => {
   paths = []
 })
 
-it("usa GET /drivers/catalog e devolve só id, nome e comissão", async () => {
-  respond = () => Promise.resolve([{ id: "d1", name: "Ana", commission_pct: null }])
-  expect(await listDriverCatalog()).toEqual([{ id: "d1", name: "Ana", commission_pct: undefined }])
+it("usa GET /drivers/catalog e devolve só id, nome, comissão e status", async () => {
+  respond = () => Promise.resolve([{ id: "d1", name: "Ana", commission_pct: null, status: "inativo" }])
+  expect(await listDriverCatalog()).toEqual([{ id: "d1", name: "Ana", commission_pct: undefined, status: "inativo" }])
   expect(paths).toEqual(["/drivers/catalog"])
 })
 
