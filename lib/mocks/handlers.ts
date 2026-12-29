@@ -385,7 +385,7 @@ export async function mockListFreights(
     driverId?: string
     truckId?: string
     clientId?: string
-    status?: FreightStatus
+    status?: FreightStatus | FreightStatus[]
     search?: string
     competencia?: { mes: number; ano: number }
   },
@@ -395,7 +395,8 @@ export async function mockListFreights(
   if (filters?.driverId) items = items.filter((f) => f.driver_id === filters.driverId)
   if (filters?.truckId) items = items.filter((f) => f.truck_id === filters.truckId)
   if (filters?.clientId) items = items.filter((f) => f.customer_id === filters.clientId)
-  if (filters?.status) items = items.filter((f) => f.status === filters.status)
+  const statuses = [filters?.status ?? []].flat()
+  if (statuses.length) items = items.filter((f) => statuses.includes(f.status))
   if (filters?.competencia) {
     items = items.filter((f) => freightInCompetencia(f, filters.competencia))
   }

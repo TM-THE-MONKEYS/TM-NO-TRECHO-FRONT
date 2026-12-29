@@ -1,4 +1,3 @@
-import { mutate } from "swr"
 import { mapFuelRefillFromApi, mapFuelRefillPageFromApi } from "@/lib/api/adapters/fuel"
 import { apiRequest } from "@/lib/api/client"
 import { shouldUseMocks } from "@/lib/api/config"
@@ -207,8 +206,6 @@ export async function listAllFuelRefills(
 /** Invalida listagens de abastecimento (após registrar). */
 export function invalidateFuelListCaches(): void {
   revalidateFuelCaches()
-  void mutate("fuel-refills-all")
-  void mutate("reports-fuel-refills")
 }
 
 export interface FuelRefillUpdate {
@@ -233,7 +230,6 @@ export async function updateFuelRefill(id: string, data: FuelRefillUpdate): Prom
         })) as Record<string, unknown>,
       )
   revalidateFuelCaches(updated.freight_id)
-  void mutate("fuel-refills-all")
   return updated
 }
 
@@ -244,7 +240,6 @@ export async function deleteFuelRefill(id: string, freightId: string): Promise<v
     await apiRequest(`/fuel/${id}`, { method: "DELETE", auth: true })
   }
   revalidateFuelCaches(freightId)
-  void mutate("fuel-refills-all")
 }
 
 /** Converte abastecimento para linha da tabela de custos (compat). */
