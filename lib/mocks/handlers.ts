@@ -206,9 +206,16 @@ export async function mockDeleteImplement(truckId: string, implementId: string):
 }
 
 /** Mock de GET /drivers/catalog: só id, nome e comissão. */
-export async function mockDriverCatalog(): Promise<{ id: string; name: string; commission_pct?: number }[]> {
+export async function mockDriverCatalog(): Promise<
+  { id: string; name: string; commission_pct?: number; status: DriverStatus }[]
+> {
   await delay(100)
-  return mockStore.drivers.map((d) => ({ id: d.id, name: d.name, commission_pct: d.commission_pct }))
+  return mockStore.drivers.map((d) => ({
+    id: d.id,
+    name: d.name,
+    commission_pct: d.commission_pct,
+    status: d.status,
+  }))
 }
 
 export async function mockListDrivers(
@@ -217,6 +224,7 @@ export async function mockListDrivers(
   filters?: {
     search?: string
     status?: DriverStatus
+    hideInactive?: boolean
     competencia?: { mes: number; ano: number }
     truckId?: string
   },
@@ -225,6 +233,8 @@ export async function mockListDrivers(
   let items = mockStore.drivers
   if (filters?.status) {
     items = items.filter((d) => d.status === filters.status)
+  } else if (filters?.hideInactive) {
+    items = items.filter((d) => d.status !== "inativo")
   }
   if (filters?.competencia || filters?.truckId) {
     const driverIds = new Set(

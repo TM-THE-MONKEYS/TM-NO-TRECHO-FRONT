@@ -104,8 +104,9 @@ export function SettlementOverviewList({
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{r.driver_nome}</p>
-                    <div className="mt-1">
+                    <div className="mt-1 flex flex-wrap gap-1">
                       <RowStatus row={r} />
+                      {r.driver_status === "inativo" && <Badge variant="secondary">Inativo</Badge>}
                     </div>
                   </div>
                   {hasValues(r) && (

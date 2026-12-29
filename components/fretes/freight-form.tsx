@@ -27,6 +27,7 @@ import {
 } from "@/lib/format/numbers"
 import { useTenant } from "@/components/providers/tenant-provider"
 import { useOperationContext } from "@/hooks/use-operation-context"
+import { selectableDrivers } from "@/lib/motoristas/selectable-drivers"
 
 const stopSchema = z.object({
   cep: z.string().optional(),
@@ -271,7 +272,7 @@ export function FreightForm() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={NONE}>Sem motorista</SelectItem>
-              {drivers.map((d) => (
+              {selectableDrivers(drivers).map((d) => (
                 <SelectItem key={d.id} value={d.id}>
                   {d.name}
                 </SelectItem>
