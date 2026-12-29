@@ -6,6 +6,7 @@ import { EntityFilterSelect } from "@/components/shared/entity-filter-select"
 import { useOperationContext } from "@/hooks/use-operation-context"
 import { listCustomers } from "@/lib/api/services/freight"
 import { getTruckLabel } from "@/lib/freight/active-trip"
+import { selectableDrivers } from "@/lib/motoristas/selectable-drivers"
 
 export type OperationFilterValues = {
   driverId?: string
@@ -52,7 +53,7 @@ export function OperationFilters({ show, values, onChange }: OperationFiltersPro
         <EntityFilterSelect
           value={values.driverId}
           onValueChange={(driverId) => onChange({ driverId, truckId: undefined })}
-          items={drivers.map((d) => ({ id: d.id, label: d.name }))}
+          items={selectableDrivers(drivers, values.driverId).map((d) => ({ id: d.id, label: d.name }))}
           allLabel="Motoristas"
         />
       )}

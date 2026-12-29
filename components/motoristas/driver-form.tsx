@@ -30,6 +30,7 @@ import {
 import { QueryErrorState } from "@/components/shared/query-error-state"
 import { createDriver, getDriver, updateDriver } from "@/lib/api/services/drivers"
 import { formatCpf, isValidCpfLength, stripCpf } from "@/lib/format/cpf"
+import { invalidateDriverCaches } from "@/lib/motoristas/cache"
 import { formatDriverSaveError } from "@/lib/motoristas/driver-errors"
 import { DRIVER_STATUS_LABELS } from "@/lib/motoristas/driver-status"
 import type { DriverStatus } from "@/types"
@@ -152,12 +153,14 @@ export function DriverForm({ driverId }: { driverId?: string }) {
 
       if (isEdit && driverId) {
         await updateDriver(driverId, payload)
+        invalidateDriverCaches()
         toast.success("Motorista atualizado")
         router.push(`/dashboard/motoristas/${driverId}`)
         return
       }
 
       const created = await createDriver(payload)
+      invalidateDriverCaches()
       toast.success("Motorista cadastrado")
       router.push(`/dashboard/motoristas/${created.id}`)
     } catch (e) {

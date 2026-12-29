@@ -69,6 +69,7 @@ import { Badge } from "@/components/ui/badge"
 import { usePermission } from "@/hooks/use-permission"
 import { PERMISSIONS } from "@/lib/rbac/permissions"
 import { useOperationContext } from "@/hooks/use-operation-context"
+import { selectableDrivers } from "@/lib/motoristas/selectable-drivers"
 import { cn } from "@/lib/utils"
 import type { FreightStatus } from "@/types"
 
@@ -506,7 +507,7 @@ export function FreightDetailView({ id }: { id: string }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE}>Sem motorista</SelectItem>
-                  {drivers.map((d) => (
+                  {selectableDrivers(drivers, freight.driver_id).map((d) => (
                     <SelectItem key={d.id} value={d.id}>
                       {d.name}
                     </SelectItem>

@@ -11,6 +11,8 @@ import type { Driver, DriverStatus, Paginated } from "@/types"
 export interface DriverListFilters {
   search?: string
   status?: DriverStatus
+  /** Tira os inativos; sem efeito quando `status` é informado. */
+  hideInactive?: boolean
   competencia?: { mes: number; ano: number }
   truckId?: string
 }
@@ -24,6 +26,7 @@ export async function listDrivers(
   const qs = new URLSearchParams({ page: String(page), size: String(pageSize) })
   if (filters?.search?.trim()) qs.set("search", filters.search.trim())
   if (filters?.status) qs.set("status", filters.status)
+  if (filters?.hideInactive) qs.set("hide_inactive", "true")
   if (filters?.truckId) qs.set("truck_id", filters.truckId)
   if (filters?.competencia) {
     qs.set("competencia_mes", String(filters.competencia.mes))
@@ -32,15 +35,20 @@ export async function listDrivers(
   return apiRequest(`/drivers?${qs}`, { auth: true })
 }
 
-/** Motorista para filtros, nomes e pagamento: sem CPF/CNH. */
-export type DriverCatalogItem = Pick<Driver, "id" | "name" | "commission_pct">
+/**
+ * Motorista para filtros, nomes e pagamento: sem CPF/CNH. Inclui inativos, para o
+ * nome no histórico; em seletor, use `selectableDrivers`.
+ */
+export type DriverCatalogItem = Pick<Driver, "id" | "name" | "commission_pct"> & {
+  status?: DriverStatus
+}
 
-type DriverCatalogRow = { id: string; name: string; commission_pct?: number | null }
+type DriverCatalogRow = { id: string; name: string; commission_pct?: number | null; status?: DriverStatus }
 
 const CATALOG_FALLBACK_PAGE_SIZE = 100
 
 /**
- * GET /drivers/catalog (admin, operador, financeiro): id, nome e comissão do
+ * GET /drivers/catalog (admin, operador, financeiro): id, nome, comissão e status do
  * tenant. O financeiro não lê mais GET /drivers (403).
  *
  * Back sem o catálogo ainda: a rota cai em GET /drivers/{id} e responde 422
@@ -60,7 +68,7 @@ export async function listDriverCatalog(): Promise<DriverCatalogItem[]> {
 }
 
 function toCatalogItem(d: DriverCatalogRow): DriverCatalogItem {
-  return { id: d.id, name: d.name, commission_pct: d.commission_pct ?? undefined }
+  return { id: d.id, name: d.name, commission_pct: d.commission_pct ?? undefined, status: d.status }
 }
 
 export async function getDriver(id: string): Promise<Driver> {
